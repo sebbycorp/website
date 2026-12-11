@@ -10,7 +10,7 @@ Send one request through agentgateway to httpbin. On Linux, run the container on
 
 2. Create a configuration file with a gateway on port 3000 and a route to httpbin.
 
-   ```yaml
+   ```sh
    cat > config.yaml << 'EOF'
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
    gateways:
