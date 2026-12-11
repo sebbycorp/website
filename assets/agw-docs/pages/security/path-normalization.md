@@ -173,7 +173,7 @@ Configure a route with an authorization rule that denies a path, and send a requ
 1. Start the httpbin sample app in Docker. The app listens on port 8000 on your machine.
 
    ```sh
-   docker run -d --name httpbin -p 8000:8080 docker.io/mccutchen/go-httpbin@sha256:5104f043c6c828e3bcad6ef30a272a62303a7e7b87ef79b338feb622b89e4785
+   docker run -d --name httpbin -p 8000:8080 docker.io/mccutchen/go-httpbin@sha256:d13433bdac3654c43ff1bef441f38973bfe13513a6f9fbe843a2a49c1787d41e
    ```
 
 2. Create a configuration file with a route to the httpbin app. The route has an authorization rule that denies requests to the `/headers` path.
