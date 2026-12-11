@@ -39,33 +39,6 @@
       }
     }
     
-    /* Center title on docs landing page */
-    .hx\:w-full .content h1 {
-      text-align: center !important;
-    }
-    
-    /* Left-align description text */
-    .hx\:w-full .content p {
-      text-align: left !important;
-    }
-    
-    /* Center cards on docs landing page - use text-align on wrapper, don't change display */
-    .hx\:w-full .content > div[class*="hx:block"] {
-      text-align: center !important;
-    }
-    
-    /* Center the cards grid container */
-    .hx\:w-full .content .section-cards {
-      margin-left: auto !important;
-      margin-right: auto !important;
-      width: fit-content !important;
-    }
-
-    /* Left-align card subtitles */
-    .hx\:w-full .content .section-card p,
-    .hx\:w-full .content .section-card .section-card-desc {
-      text-align: left !important;
-    }
   </style>
   
   {{ partial "nav.html" . }}
@@ -78,11 +51,8 @@
   <div class="hx:mx-auto hx:flex hx:justify-center hx:px-6 hx:md:px-12" style="padding-top: 3rem; margin-top: 0;">
     <article class="hx:w-full hx:break-words hx:flex hx:min-h-[calc(100vh-var(--navbar-height))] hx:min-w-0 hx:justify-center">
       <main id="content" class="hx:w-full hx:min-w-0 hx:max-w-6xl">
-        <div class="hx:text-center hx:mb-12">
-          <h1 class="hx:text-4xl hx:font-bold hx:mb-4">{{ .Title | default "Documentation" }}</h1>
-        </div>
         {{ partial "docs-llms-directive.html" . }}
-        
+
         <div class="content">
           {{ .Content }}
         </div>
