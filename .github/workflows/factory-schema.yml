@@ -1,0 +1,83 @@
+# Docs factory: schema check for the golden-path pages (Phase 1).
+# Kubernetes manifests -> kubeconform -strict with Gateway API + agentgateway CRD schemas.
+# Standalone configs  -> agentgateway schema/config.json, `agentgateway --validate-only`,
+#                        and `agentgateway migrate` (deprecated fields). Top-level binds: is flagged.
+# Scope and run rules: factory/scripts/golden-paths.yaml (website fork) or scripts/ (agw-docs-factory).
+name: factory-schema
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'content/docs/**'
+      - 'assets/agw-docs/**'
+      - 'factory/**'
+      - 'scripts/**'
+      - '.github/workflows/factory-*.yml'
+      - '.github/actions/factory-setup/**'
+  workflow_dispatch:
+    inputs:
+      docs_ref:
+        description: agentgateway/website ref (only used when run from agw-docs-factory)
+        default: main
+  schedule:
+    - cron: '17 7 * * *'   # nightly, 02:17 Toronto (EST)
+
+permissions:
+  contents: read
+
+concurrency:
+  group: factory-schema-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  AGW_VERSION: v1.8.1
+  GWAPI_VERSION: v1.7.0
+  KUBECONFORM_VERSION: v0.6.7
+  DOCS_TESTS_REPO: sebbycorp/docs-tests
+  DOCS_TESTS_REF: cffb38d5d0de6001fb3ce0a72b6af7e65125681b
+
+jobs:
+  schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: self
+      - uses: ./self/.github/actions/factory-setup
+        with:
+          docs_ref: ${{ inputs.docs_ref || 'main' }}
+
+      - name: Fetch schemas and tools (pinned versions)
+        run: |
+          set -euo pipefail
+          mkdir -p tools && cd tools
+          curl -sSfL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" | tar xz kubeconform
+          curl -sSfLo agentgateway "https://github.com/agentgateway/agentgateway/releases/download/${AGW_VERSION}/agentgateway-linux-amd64"
+          curl -sSfLo agentgateway.sha256 "https://github.com/agentgateway/agentgateway/releases/download/${AGW_VERSION}/agentgateway-linux-amd64.sha256"
+          echo "$(awk '{print $1}' agentgateway.sha256)  agentgateway" | sha256sum -c -
+          chmod +x agentgateway kubeconform
+          curl -sSfLo config.schema.json "https://raw.githubusercontent.com/agentgateway/agentgateway/${AGW_VERSION}/schema/config.json"
+          curl -sSfLo gateway-api.yaml "https://github.com/kubernetes-sigs/gateway-api/releases/download/${GWAPI_VERSION}/experimental-install.yaml"
+          helm pull oci://cr.agentgateway.dev/charts/agentgateway-crds --version "${AGW_VERSION}" --untar --untardir crds-chart
+          python "$FACTORY_SCRIPTS/crd_to_jsonschema.py" --out schemas gateway-api.yaml crds-chart/agentgateway-crds/files/crds/*.yaml
+          ./agentgateway -V
+
+      - name: Validate golden-path config
+        run: |
+          python "$FACTORY_SCRIPTS/schema_check.py" \
+            --config "$FACTORY_SCRIPTS/golden-paths.yaml" \
+            --docs-root "$DOCS_ROOT" --docs-tests-root "$DOCS_TESTS_ROOT" \
+            --schemas "$PWD/tools/schemas" \
+            --standalone-schema tools/config.schema.json \
+            --agentgateway tools/agentgateway \
+            --kubeconform tools/kubeconform \
+            --report schema-report.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: factory-schema-report
+          path: schema-report.json
+          if-no-files-found: ignore
