@@ -140,6 +140,8 @@ routes:
 
 In the routing examples, a `backends.host` of `localhost` is the gateway process. The [Docker installation]({{< link-hextra path="/documentation/setup/install/docker/" >}}) publishes a host port and does not set `--network host`. From the default bridge network, `localhost` is the container. Put the backend on a shared Docker network and set `host` to that service name, or start the gateway with `--network host` on Linux.
 
+The v1.8.1 image tries to write a generated session key into the mounted configuration file at startup. The [Docker installation]({{< link-hextra path="/documentation/setup/install/docker/" >}}) page documents `SESSION_KEY` for a read-only mount, and `--user "$(id -u):$(id -g)"` so the container writes the file as your user. The mounted file has to be readable by uid 65532 unless `--user` is the host user.
+
 It is common to pair `jwtAuth` with `authorization`, using the `claims` from the verified JWT.
 For example:
 
