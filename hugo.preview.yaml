@@ -1,0 +1,8 @@
+# Merged after hugo.yaml by .github/workflows/pages-preview.yml only.
+# The full site also publishes a Markdown file and an llms dump for every
+# page. The preview serves HTML. Search uses the per-version JSON index,
+# which this build still emits for latest and main.
+outputs:
+  home: [HTML, RSS]
+  page: [HTML]
+  section: [HTML]

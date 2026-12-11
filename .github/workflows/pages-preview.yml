@@ -56,7 +56,7 @@ jobs:
       - name: Keep latest and main for the preview
         run: bash scripts/trim-pages-preview.sh
       - name: Build
-        run: hugo --gc --minify --baseURL "$PAGES_BASEURL"
+        run: hugo --config hugo.yaml,hugo.preview.yaml --gc --minify --baseURL "$PAGES_BASEURL"
       - name: Add .nojekyll
         run: touch public/.nojekyll
       # enablement: true turns on Pages (source: GitHub Actions) if it is not on yet.

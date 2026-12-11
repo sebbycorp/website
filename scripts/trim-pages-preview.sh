@@ -27,6 +27,9 @@ for section in kubernetes standalone; do
   done
 done
 
+# Screenshots for the pre-1.3 UI. latest and main do not reference them.
+rm -rf assets/img/1.2-earlier
+
 python3 - << 'PY'
 from pathlib import Path
 repls = {
