@@ -67,3 +67,7 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          # The built site is large enough that GitHub's 10 minute default
+          # expires while files are still syncing.
+          timeout: 1200000
