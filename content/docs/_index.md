@@ -1,7 +1,7 @@
 ---
 title: "Documentation"
 linkTitle: "Docs"
-description: Install agentgateway and route HTTP, LLM, and MCP traffic. Kubernetes and standalone are two ways to run the same proxy.
+description: Install agentgateway and route HTTP, LLM, MCP, and A2A traffic. Kubernetes and standalone are two ways to run the same proxy.
 menu:
   main:
     weight: 3
@@ -18,8 +18,8 @@ next: false
 
 {{< cards cols="3" >}}
   {{< card title="Get started" path="/start/latest/install/" icon="terminal" subtitle="Install on Kubernetes, or run the binary." >}}
+  {{< card title="Helm" path="/start/latest/helm/" icon="cube" subtitle="Install the control-plane chart, or the standalone chart." >}}
   {{< card title="OpenAI" path="/start/latest/llm/" icon="sparkles" subtitle="Send chat requests through the proxy." >}}
-  {{< card title="MCP" path="/start/latest/mcp/" icon="server" subtitle="Connect a tool server on either deployment." >}}
 {{< /cards >}}
 
 > [!TIP]
@@ -27,7 +27,39 @@ next: false
 
 ## Deployment
 
-The same guides cover both ways of running agentgateway. The switch is remembered in this browser, including on the OpenAI and MCP guides.
+The same guides cover both ways of running agentgateway. The switch is remembered in this browser on every guide.
+
+## Models
+
+{{< cards cols="3" >}}
+  {{< card title="OpenAI" path="/start/latest/llm/" icon="sparkles" subtitle="Chat completions through the proxy." >}}
+  {{< card title="Anthropic" path="/start/latest/anthropic/" icon="sparkles" subtitle="Call Claude through the proxy." >}}
+  {{< card title="Gemini" path="/start/latest/gemini/" icon="sparkles" subtitle="Call Gemini through the proxy." >}}
+{{< /cards >}}
+
+## MCP and agents
+
+{{< cards cols="3" >}}
+  {{< card title="MCP" path="/start/latest/mcp/" icon="server" subtitle="Connect one tool server." >}}
+  {{< card title="MCP authentication" path="/start/latest/mcp-auth/" icon="lock-closed" subtitle="Require OAuth on an MCP server." >}}
+  {{< card title="MCP multiplexing" path="/start/latest/mcp-multiplex/" icon="collection" subtitle="Federate several MCP servers." >}}
+  {{< card title="A2A" path="/start/latest/a2a/" icon="user-group" subtitle="Route to an agent-to-agent server." >}}
+{{< /cards >}}
+
+## Security
+
+{{< cards cols="3" >}}
+  {{< card title="JWT" path="/start/latest/jwt/" icon="key" subtitle="Verify tokens on incoming requests." >}}
+  {{< card title="Rate limiting" path="/start/latest/rate-limit/" icon="clock" subtitle="Cap how fast clients can call." >}}
+  {{< card title="CORS" path="/start/latest/cors/" icon="globe" subtitle="Allow a browser on another origin." >}}
+{{< /cards >}}
+
+## Observability
+
+{{< cards cols="3" >}}
+  {{< card title="Metrics" path="/start/latest/metrics/" icon="chart-bar" subtitle="Scrape the Prometheus endpoint." >}}
+  {{< card title="Tracing" path="/start/latest/tracing/" icon="search" subtitle="Export OTLP traces." >}}
+{{< /cards >}}
 
 {{< tabs >}}
 {{% tab name="Kubernetes" %}}
