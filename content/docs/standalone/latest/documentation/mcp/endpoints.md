@@ -4,9 +4,6 @@ weight: 18
 description: Serve more than one MCP path from the simplified mcp configuration.
 ---
 
-> [!NOTE]
-> Draft: written and tested by the docs factory, pending review.
-
 The top-level `targets` list in the simplified `mcp` block is the `/mcp` endpoint. `endpoints` adds more paths, each with its own targets. Clients use Streamable HTTP on the path you set. A path you do not list is not an MCP endpoint.
 
 `endpoints` requires a `gateways` entry. The gateway port is where all of the paths listen.
