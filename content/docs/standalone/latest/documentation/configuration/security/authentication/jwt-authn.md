@@ -15,7 +15,7 @@ Attaches to: {{< badge content="Listener" path="/documentation/configuration/lis
 JWT authentication requires a few parameters:
 
 * The **issuer** verifies that tokens come from the specified issuer (`iss`). Agentgateway rejects a token from another issuer, and it also rejects a token that has no `iss` claim.
-* The **audiences** lists allowed audience values (`aud`). The token's `aud` claim must contain at least one of these values. Omit the field to accept any audience. An empty list also accepts any audience, and a non-empty list rejects a token that has no `aud` claim.
+* The **audiences** lists allowed audience values (`aud`). The token's `aud` claim must contain at least one of these values. Omit the field to accept any audience. An empty list also accepts any audience, and a non-empty list rejects a token that has no `aud` claim. An Entra v2 access token carries the API application id in `aud`. The Application ID URI is the scope resource (`api://<client-id>/.default`), not that audience.
 * The **jwks** defines the list of public keys to verify against. Set `jwks.file` for a local file or `jwks.url` to fetch the keys from a URL.
 
 When a `jwtAuth` policy lists more than one entry under `providers`, agentgateway tries each provider whose `issuer` matches the token's `iss` claim and whose JWKS contains the token's `kid`, in the listed order. The first provider that validates the signature and claims accepts the token. As a result, multiple issuers can publish the same `kid` value, and several providers can share one issuer, such as providers with different `audiences`.
@@ -138,6 +138,10 @@ routes:
 {{% /tab %}}
 {{< /tabs >}}
 
+In the routing examples, a `backends.host` of `localhost` is the gateway process. The [Docker installation]({{< link-hextra path="/documentation/setup/install/docker/" >}}) publishes a host port and does not set `--network host`. From the default bridge network, `localhost` is the container. Put the backend on a shared Docker network and set `host` to that service name, or start the gateway with `--network host` on Linux.
+
+The v1.8.1 image tries to write a generated session key into the mounted configuration file at startup. The [Docker installation]({{< link-hextra path="/documentation/setup/install/docker/" >}}) page documents `SESSION_KEY` for a read-only mount, and `--user "$(id -u):$(id -g)"` so the container writes the file as your user. The mounted file has to be readable by uid 65532 unless `--user` is the host user.
+
 It is common to pair `jwtAuth` with `authorization`, using the `claims` from the verified JWT.
 For example:
 
@@ -227,7 +231,7 @@ routes:
 
 ## Fetch the keys from a URL {#jwks-url}
 
-To use the key set that your identity provider publishes, set `jwks.url` instead of `jwks.file`.
+To use the key set that your identity provider publishes, set `jwks.url` instead of `jwks.file`. Copy `jwks_uri` from `{issuer}/.well-known/openid-configuration`. For Entra, that value is `https://login.microsoftonline.com/<tenant>/discovery/v2.0/keys`. The URL `https://login.microsoftonline.com/<tenant>/v2.0/.well-known/jwks.json` returns HTTP 404.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -249,7 +253,8 @@ Review the following behavior of a JWKS URL.
 
 * Agentgateway fetches the key set when the configuration loads. The request uses the URL as written, including the path and query string.
 * Agentgateway fetches the key set again on a schedule. By default, the key set is refreshed every 15 minutes. A `Cache-Control: max-age` or `Expires` header in the JWKS response sets a different interval, with a minimum of 1 minute. If a refresh fails, agentgateway keeps the current keys and tries again after 15 seconds.
-* If the URL cannot be fetched at startup, agentgateway does not start and logs `failed to load JWKS: fetch <url>`.
+* If the response is not a JWKS document, agentgateway exits at startup and logs `failed to load JWKS: EOF while parsing a value at line 1 column 0`.
+* If the connection fails at startup, agentgateway does not start and logs `failed to load JWKS: fetch <url>`.
 * A configuration reload that adds or changes a `jwks.url` value is rejected when the new URL cannot be fetched. The previous configuration keeps serving requests.
 
 ## Read the token from another location {#location}
