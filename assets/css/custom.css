@@ -36,6 +36,11 @@
    and drops the navbar back to `top: 0`, so the offset has to lose the banner
    term in step. Hence the two declarations rather than one. */
 :root {
+    /* Landing and guide components (docs-theme-extras) take their accent
+       from these. #7734be is the mark in static/favicon.svg. */
+    --extras-accent-hue: 269deg;
+    --extras-accent-saturation: 57%;
+    --extras-accent-lightness: 47%;
     --agw-navbar-logo-h: 60px;
     --agw-navbar-h: calc(var(--agw-navbar-logo-h) + 2rem + 1px);
     --solo-navbar-bottom: var(--agw-navbar-h);

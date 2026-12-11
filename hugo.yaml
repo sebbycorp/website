@@ -99,6 +99,9 @@ params:
   # brand-oss.css and Open Sans; "enterprise" loads brand-enterprise.css.
   themeExtras:
     brand: oss
+    # Mark drawn by landing-hero and tutorial-banner (docs-theme-extras).
+    # The favicon, copied under assets so the module can inline it.
+    productMark: img/agentgateway-mark.svg
     # Canonical production host (scheme + hostname, no trailing slash, no path).
     # Read by the docs-theme-extras module's `utils/prod-host` partial and reused
     # across layouts (copy-markdown, llms.txt, page-to-markdown) that emit
