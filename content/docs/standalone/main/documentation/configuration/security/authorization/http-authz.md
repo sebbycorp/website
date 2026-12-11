@@ -120,12 +120,13 @@ routes:
       rules:
       - allow: 'request.path == "/authz/public"'
       - deny: 'request.path == "/authz/deny"'
-      - require: 'jwt.aud == "my-service"'
       # legacy format; same as `allow: ...`
       - 'request.headers["x-allow"] == "true"'
   backends:
   - host: localhost:8080
 ```
+
+A request to `/authz/public`, or any other path that sends `x-allow: true`, is allowed with no JWT. A request to `/authz/deny` is denied. The `require` rule is in the next section, with `jwtAuth` configured.
 {{< /tab >}}
 {{< /tabs >}}
 {{% /tab %}}
@@ -143,10 +144,27 @@ The `require` rule type expresses mandatory conditions more clearly than double-
 4. Click **Save policy**.
 {{% /tab %}}
 {{% tab name="Config file" %}}
+`jwtAuth` runs in `strict` mode with `audiences` set to `my-service`. A token whose `aud` is `my-service` matches the `require` rule. Create the JWKS file as described in [JWT authentication]({{< link-hextra path="/documentation/configuration/security/authentication/jwt-authn/" >}}).
+
 ```yaml
-authorization:
-  rules:
-  - require: 'jwt.aud == "my-service"'
+# yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
+gateways:
+  default:
+    port: 3000
+    jwtAuth:
+      mode: strict
+      issuer: agentgateway.dev
+      audiences: [my-service]
+      jwks:
+        # Relative to the folder the binary runs from, not the config file
+        file: ./manifests/jwt/pub-key
+routes:
+- policies:
+    authorization:
+      rules:
+      - require: 'jwt.aud == "my-service"'
+  backends:
+  - host: localhost:8080
 ```
 {{% /tab %}}
 {{< /tabs >}}
