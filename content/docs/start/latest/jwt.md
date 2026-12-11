@@ -7,7 +7,6 @@ aliases:
   - /docs/start/main/jwt/
 prev: false
 next: false
-sidebarHidden: true
 ---
 
 {{< tutorial-banner title="JWT authentication" text="Check incoming JWTs. The Kubernetes tab is the ext-auth setup. The Standalone tab is the configuration-file policy." cta="Read the guide" anchor="guide" art="logo" >}}

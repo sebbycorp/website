@@ -7,7 +7,6 @@ aliases:
   - /docs/start/main/mcp-auth/
 prev: false
 next: false
-sidebarHidden: true
 ---
 
 {{< tutorial-banner title="MCP authentication" text="Protect an MCP server with OAuth. The Kubernetes tab is the Gateway API setup. The Standalone tab is the configuration-file setup." cta="Read the guide" anchor="guide" art="logo" >}}

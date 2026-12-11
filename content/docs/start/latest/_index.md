@@ -1,15 +1,52 @@
 ---
 title: Guides
-linkTitle: Guides
+linkTitle: Latest
 description: Install agentgateway, call a model, connect MCP and A2A, and turn on auth, limits, and telemetry. Kubernetes and standalone share each guide.
 test: skip
 aliases:
-  - /docs/start/
   - /docs/start/main/
 disableCards: true
 prev: false
 next: false
-sidebarHidden: true
+sidebar:
+  - group: Get started
+    items:
+      - title: Get started
+        page: install
+      - title: Helm
+        page: helm
+  - group: Models
+    items:
+      - title: OpenAI
+        page: llm
+      - title: Anthropic
+        page: anthropic
+      - title: Gemini
+        page: gemini
+  - group: MCP and agents
+    items:
+      - title: MCP
+        page: mcp
+      - title: MCP authentication
+        page: mcp-auth
+      - title: MCP multiplexing
+        page: mcp-multiplex
+      - title: A2A
+        page: a2a
+  - group: Security
+    items:
+      - title: JWT
+        page: jwt
+      - title: Rate limiting
+        page: rate-limit
+      - title: CORS
+        page: cors
+  - group: Observability
+    items:
+      - title: Metrics
+        page: metrics
+      - title: Tracing
+        page: tracing
 ---
 
 {{< landing-hero title="Guides" ui-nav="Routes|Listeners|LLM|MCP|Policies" ui-product="agentgateway" ui-heading="Routes" ui-text="The same guides for Kubernetes and standalone." ui-tiles="Listeners::4|Routes::8|Policies::3" >}}

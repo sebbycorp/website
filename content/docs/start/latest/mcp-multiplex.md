@@ -7,7 +7,6 @@ aliases:
   - /docs/start/main/mcp-multiplex/
 prev: false
 next: false
-sidebarHidden: true
 ---
 
 {{< tutorial-banner title="MCP multiplexing" text="One endpoint in front of several MCP servers. Kubernetes uses a virtual MCP backend. Standalone uses the same idea in the configuration file." cta="Read the guide" anchor="guide" art="logo" >}}

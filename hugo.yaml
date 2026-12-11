@@ -250,11 +250,11 @@ params:
     - version: "1.9.x"
       dropdown: "main"
       linkVersion: "main"
-      sections: ["kubernetes", "standalone"]
+      sections: ["kubernetes", "standalone", "start"]
     - version: "1.8.x"
       dropdown: "1.8 (latest)"
       linkVersion: "latest"
-      sections: ["kubernetes", "standalone"]
+      sections: ["kubernetes", "standalone", "start"]
 
   # "Previous releases" entry at the bottom of the version dropdown. Versions
   # that are no longer in the list above are archived as PDFs in the docs-pdfs
@@ -273,9 +273,16 @@ params:
 
   # Section registry, alphabetical. A section exists because it is a key here.
   # See docs-theme-extras USAGE.md, "Versions and sections".
+  # `start` is the single-entry guide tree (/docs/start/latest). Registering
+  # it makes that tree a version root so the grouped sidebar can render.
   sections:
     kubernetes: {}
     standalone: {}
+    start: {}
+
+  # Show the left nav on /docs as well as inside a version.
+  sidebar:
+    showOnLanding: true
 
   gtmContainerID: "GTM-MDMTFJQC"
   # Cloudflare Turnstile site key for the docs assistant widget

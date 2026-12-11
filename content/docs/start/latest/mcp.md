@@ -7,7 +7,6 @@ aliases:
   - /docs/start/main/mcp/
 prev: false
 next: false
-sidebarHidden: true
 ---
 
 {{< tutorial-banner title="MCP" text="Connect a tool server. On Kubernetes the server is a static Backend. On standalone it is a streamable HTTP server in the configuration file." cta="Connect" anchor="connect" art="logo" >}}

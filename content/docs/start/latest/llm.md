@@ -7,7 +7,6 @@ aliases:
   - /docs/start/main/llm/
 prev: false
 next: false
-sidebarHidden: true
 ---
 
 {{< tutorial-banner title="OpenAI" text="Call OpenAI through agentgateway. Kubernetes uses Gateway API resources. Standalone uses a configuration file." cta="Configure" anchor="configure" art="logo" >}}

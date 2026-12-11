@@ -7,7 +7,6 @@ aliases:
   - /docs/start/main/cors/
 prev: false
 next: false
-sidebarHidden: true
 ---
 
 {{< tutorial-banner title="CORS" text="Tell browsers which origins may call the proxy. Each tab is that deployment's CORS guide." cta="Read the guide" anchor="guide" art="logo" >}}

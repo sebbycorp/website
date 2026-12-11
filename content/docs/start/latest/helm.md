@@ -7,7 +7,6 @@ aliases:
   - /docs/start/main/helm/
 prev: false
 next: false
-sidebarHidden: true
 ---
 
 {{< tutorial-banner title="Helm" text="Install with Helm. One tab is the control-plane chart. The other is the standalone chart." cta="Read the guide" anchor="guide" art="logo" >}}

@@ -17,10 +17,14 @@
   function syncToc() {
     var toc = document.querySelector('nav.hextra-toc');
     if (!toc) return;
+    var seen = {};
     toc.querySelectorAll('a[href^="#"]').forEach(function (a) {
       var id = a.getAttribute('href').slice(1);
       try { id = decodeURIComponent(id); } catch (e) {}
-      var el = document.getElementById(id);
+      var matches = document.querySelectorAll('[id="' + id.replace(/"/g, '') + '"]');
+      var n = seen[id] || 0;
+      seen[id] = n + 1;
+      var el = matches[n] || matches[0];
       var li = a.closest('li');
       if (!el || !li) return;
       li.hidden = hiddenPanel(el);

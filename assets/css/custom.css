@@ -36,11 +36,14 @@
    and drops the navbar back to `top: 0`, so the offset has to lose the banner
    term in step. Hence the two declarations rather than one. */
 :root {
-    /* Landing and guide components (docs-theme-extras) take their accent
-       from these. #7734be is the mark in static/favicon.svg. */
-    --extras-accent-hue: 269deg;
-    --extras-accent-saturation: 57%;
-    --extras-accent-lightness: 47%;
+    /* Landing components, links, and the active tab use one purple, the
+       same hue the kagent docs preview uses for those controls. */
+    --extras-accent-hue: 262deg;
+    --extras-accent-saturation: 83%;
+    --extras-accent-lightness: 58%;
+    --primary-hue: 262deg;
+    --primary-saturation: 83%;
+    --primary-lightness: 58%;
     --agw-navbar-logo-h: 60px;
     --agw-navbar-h: calc(var(--agw-navbar-logo-h) + 2rem + 1px);
     --solo-navbar-bottom: var(--agw-navbar-h);
@@ -233,6 +236,87 @@ h6 {
 /* Sidebar child indent border - dark mode */
 .dark .sidebar-container ul[style*="border-left"] {
     border-left-color: #374151 !important;
+}
+
+/* Guide sub-nav under the fixed navbar, on /docs and /docs/start only.
+   Sits in the same place as the kagent product sub-nav. */
+.agw-guide-subnav {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    overflow-x: auto;
+    position: sticky;
+    top: var(--solo-navbar-bottom);
+    z-index: 19;
+    margin: 0;
+    padding: 0.35rem 1.25rem;
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+}
+.dark .agw-guide-subnav {
+    background: #030712;
+    border-bottom-color: #1f2937;
+}
+.agw-guide-subnav a {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 0.7rem;
+    border-radius: 0.4rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: #4b5563;
+    white-space: nowrap;
+    text-decoration: none;
+}
+.dark .agw-guide-subnav a {
+    color: #d1d5db;
+}
+.agw-guide-subnav a:hover {
+    background: #f3f4f6;
+    color: #111827;
+}
+.dark .agw-guide-subnav a:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #f9fafb;
+}
+.agw-guide-subnav a[aria-current="page"] {
+    background: hsl(var(--primary-hue) var(--primary-saturation) 95%);
+    color: hsl(var(--primary-hue) var(--primary-saturation) 32%);
+}
+.dark .agw-guide-subnav a[aria-current="page"] {
+    background: hsl(var(--primary-hue) var(--primary-saturation) 20%);
+    color: hsl(var(--primary-hue) var(--primary-saturation) 80%);
+}
+.agw-guide-subnav .agw-guide-home {
+    padding-inline: 0.45rem;
+}
+
+html .glossary-term {
+    border-bottom: none;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    text-decoration-color: #4b5563;
+}
+html.dark .glossary-term {
+    text-decoration-color: #9ca3af;
+}
+html .glossary-term:hover,
+html .glossary-term:focus {
+    text-decoration-color: hsl(var(--primary-hue) var(--primary-saturation) var(--primary-lightness));
+}
+html .glossary-term > span span {
+    font-weight: 400;
+}
+
+.content .hextra-code-block,
+.content pre {
+    border-radius: 0.5rem;
+}
+pre.mermaid {
+    display: flex;
+    justify-content: center;
 }
 
 

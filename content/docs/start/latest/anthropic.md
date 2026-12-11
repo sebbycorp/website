@@ -7,7 +7,6 @@ aliases:
   - /docs/start/main/anthropic/
 prev: false
 next: false
-sidebarHidden: true
 ---
 
 {{< tutorial-banner title="Anthropic" text="Call Claude through agentgateway. Kubernetes uses Gateway API resources. Standalone uses a configuration file." cta="Read the guide" anchor="guide" art="logo" >}}

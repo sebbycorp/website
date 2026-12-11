@@ -7,7 +7,6 @@ aliases:
   - /docs/start/main/gemini/
 prev: false
 next: false
-sidebarHidden: true
 ---
 
 {{< tutorial-banner title="Gemini" text="Call Gemini through agentgateway. Kubernetes uses Gateway API resources. Standalone uses a configuration file." cta="Read the guide" anchor="guide" art="logo" >}}

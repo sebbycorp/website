@@ -7,7 +7,6 @@ aliases:
   - /docs/start/main/tracing/
 prev: false
 next: false
-sidebarHidden: true
 ---
 
 {{< tutorial-banner title="Tracing" text="Send OTLP traces. Each tab is that deployment's tracing setup." cta="Read the guide" anchor="guide" art="logo" >}}

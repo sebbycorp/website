@@ -7,7 +7,6 @@ aliases:
   - /docs/start/main/metrics/
 prev: false
 next: false
-sidebarHidden: true
 ---
 
 {{< tutorial-banner title="Metrics" text="Scrape Prometheus metrics. Kubernetes covers the control plane and the data plane. Standalone covers the data-plane endpoint." cta="Read the guide" anchor="guide" art="logo" >}}

@@ -7,7 +7,6 @@ aliases:
   - /docs/start/main/a2a/
 prev: false
 next: false
-sidebarHidden: true
 ---
 
 {{< tutorial-banner title="A2A" text="Expose an agent that speaks A2A. Each tab is that deployment's connect-to-an-agent guide." cta="Read the guide" anchor="guide" art="logo" >}}

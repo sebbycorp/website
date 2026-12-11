@@ -7,7 +7,6 @@ aliases:
   - /docs/start/main/install/
 prev: false
 next: false
-sidebarHidden: true
 ---
 
 {{< tutorial-banner title="Get started" text="Install agentgateway on Kubernetes, or run the binary. The switch is remembered on the OpenAI and MCP guides." cta="Install" anchor="install" art="logo" >}}
