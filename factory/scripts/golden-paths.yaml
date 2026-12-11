@@ -1,0 +1,86 @@
+# Phase 1 MVP scope: the golden-path pages the factory tests.
+# Paths are relative to content/docs/ in agentgateway/website (or the sebbycorp fork).
+#
+# Run rules (used by run_page.py):
+#   prefer_tabs      For each tabs group, run the first tab whose name is listed here
+#                    (earlier entries win). A group with no listed tab runs its first tab.
+#   skip_sections    Blocks under these h2/h3 headings are not run (cleanup runs separately).
+#   skip_patterns    Regexes; a command block matching one is skipped and reported.
+#   background       Regexes; a matching line is started in the background (port-forwards,
+#                    foreground servers), logged to a file, followed by a short wait.
+#   replace          Ordered {pattern, with} pairs applied to command lines, each logged.
+#                    Use only to swap in what the page tells the reader to do differently.
+version: latest
+agentgateway_version: v1.8.1
+gateway_api_version: v1.7.0
+
+defaults:
+  background:
+    - '^\s*kubectl port-forward\b'
+  skip_sections: [Cleanup, Next steps]
+  cleanup_sections: [Cleanup]
+
+paths:
+  # --- Kubernetes ---------------------------------------------------------
+  k8s-helm:
+    description: Kubernetes Helm install page on a fresh kind cluster.
+    pages:
+      - page: kubernetes/latest/documentation/install/helm.md
+        prefer_tabs: [Standard, Basic installation]
+        skip_patterns:
+          - '^\s*open agentgateway/values\.yaml'   # macOS-only "open" in an optional step
+  k8s-quickstart:
+    description: Kubernetes quickstart install, then the non-agentic HTTP quickstart.
+    pages:
+      - page: kubernetes/latest/documentation/quickstart/install.md
+        prefer_tabs: [Standard]
+      - page: kubernetes/latest/documentation/quickstart/non-agentic-http.md
+        prefer_tabs: [Port-forward for local testing]
+        skip_sections: [Cleanup, Next steps]
+
+  # --- Standalone -----------------------------------------------------------
+  standalone-binary:
+    description: Standalone non-agentic HTTP quickstart exactly as written (binary install).
+    pages:
+      - page: standalone/latest/documentation/quickstart/non-agentic-http.md
+        prefer_tabs: [macOS / Linux, Specific version, Linux, Config file]
+        skip_sections: ['Step 4 (Optional): Stop httpbin', Next steps]
+        cleanup_sections: ['Step 4 (Optional): Stop httpbin']
+        background:
+          - '^\s*agentgateway -f config\.yaml\s*$'
+  standalone-image:
+    description: >-
+      Standalone non-agentic HTTP quickstart, but agentgateway runs from the official
+      image cr.agentgateway.dev/agentgateway:v1.8.1 with host networking (the page's
+      backend 127.0.0.1:8000 only works on the host network).
+    pages:
+      - page: standalone/latest/documentation/quickstart/non-agentic-http.md
+        prefer_tabs: [Linux, Config file]
+        skip_sections: [Before you begin, 'Step 4 (Optional): Stop httpbin', Next steps]
+        cleanup_sections: ['Step 4 (Optional): Stop httpbin']
+        replace:
+          - pattern: '^\s*agentgateway -f config\.yaml\s*$'
+            with: 'docker run -d --name agentgateway --network host -v "$PWD/config.yaml:/config.yaml" cr.agentgateway.dev/agentgateway:v1.8.1 -f /config.yaml && sleep 5 && docker logs agentgateway'
+  standalone-docker-page:
+    description: Standalone Docker install page, "Mount a directory" path.
+    pages:
+      - page: standalone/latest/documentation/setup/install/docker.md
+        prefer_tabs: [Mount a directory, Docker]
+        skip_sections: [Run with Docker Compose, Cleanup, Next steps]
+
+# Schema-only scope (factory-schema.yml). Includes the run pages above plus auth pages.
+schema_pages:
+  kubernetes:
+    - kubernetes/latest/documentation/install/helm.md
+    - kubernetes/latest/documentation/quickstart/install.md
+    - kubernetes/latest/documentation/quickstart/non-agentic-http.md
+    - kubernetes/latest/documentation/security/extauth/jwt/setup.md
+    - kubernetes/latest/documentation/security/extauth/jwt/mcp.md
+    - kubernetes/latest/documentation/security/extauth/jwt/about.md
+  standalone:
+    - standalone/latest/documentation/quickstart/non-agentic-http.md
+    - standalone/latest/documentation/setup/install/docker.md
+    - standalone/latest/documentation/configuration/security/authentication/jwt-authn.md
+    - standalone/latest/documentation/configuration/security/authentication/oidc.md
+    - standalone/latest/documentation/configuration/security/authentication/mcp-authn.md
+    - standalone/latest/integrations/auth/entra.md
