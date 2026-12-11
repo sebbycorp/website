@@ -63,6 +63,19 @@ llm:
 {{% /tab %}}
 {{< /tabs >}}
 
+## Example request
+
+The simplified `llm` config listens on port 4000. After running agentgateway with the configuration from the previous section, you can send an OpenAI-compatible request to the `v1/chat/completions` endpoint:
+
+```bash
+curl -X POST http://localhost:4000/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "openai/gpt-4o-mini",
+    "messages": [{"role": "user", "content": "Hello from OpenAI!"}]
+  }'
+```
+
 Send Decisions API requests to `/v1/decisions`. When responses include OpenAI usage fields, LLM telemetry records the model and token usage. Guardrails do not apply to these requests.
 
 For supported providers, configuration, and examples, see [Decisions]({{< link-hextra path="/documentation/llm/api-types/decisions/" >}}).
