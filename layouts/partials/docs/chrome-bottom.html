@@ -4,3 +4,36 @@
   layouts/docs/{single,list}.html had to be forked as well as the top.
 */ -}}
 {{ partial "chatbot.html" . }}
+<script>
+(function () {
+  function hiddenPanel(el) {
+    var n = el;
+    while (n) {
+      if (n.getAttribute && n.getAttribute('role') === 'tabpanel' && n.getAttribute('aria-hidden') === 'true') return true;
+      n = n.parentElement;
+    }
+    return false;
+  }
+  function syncToc() {
+    var toc = document.querySelector('nav.hextra-toc');
+    if (!toc) return;
+    toc.querySelectorAll('a[href^="#"]').forEach(function (a) {
+      var id = a.getAttribute('href').slice(1);
+      try { id = decodeURIComponent(id); } catch (e) {}
+      var el = document.getElementById(id);
+      var li = a.closest('li');
+      if (!el || !li) return;
+      li.hidden = hiddenPanel(el);
+    });
+  }
+  function arm() {
+    syncToc();
+    document.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('.hextra-tabs-toggle')) setTimeout(syncToc, 0);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm);
+  else arm();
+})();
+</script>
+

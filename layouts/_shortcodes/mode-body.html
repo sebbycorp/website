@@ -4,9 +4,9 @@
 
   The body is the file on disk. Commands are not copied here. Version gates
   still follow this page's URL, so the page has to live under a URL whose
-  path contains the linkVersion (latest or main). conditional-text follows
-  the section in the URL; a page outside /docs/kubernetes and
-  /docs/standalone drops those gates.
+  path contains the linkVersion (latest or main). conditional-text uses
+  Page.Store "modeBodySection" for this render, set below, so a Kubernetes
+  tab keeps include-if="kubernetes" content.
 
   file:    path from the repo root, under assets/ or content/
   section: kubernetes or standalone
@@ -36,7 +36,9 @@
 {{- $text = replaceRE `\{\{[%<]\s*link(?:-hextra)?\b[^}]*?\bpath="([^"]+)"[^}]*\}\}` $linkRepl $text -}}
 {{- $cardRepl := printf "${1}link=\"%s${2}\"" $prefix -}}
 {{- $text = replaceRE `(\{\{[%<]\s*card\b[^}]*?)\bpath="([^"]+)"` $cardRepl $text -}}
+{{- .Page.Store.Set "modeBodySection" $section -}}
 {{- $rendered := $text | .Page.RenderString | string -}}
+{{- .Page.Store.Set "modeBodySection" "" -}}
 {{- /* Snippets pulled in by reuse resolve links against this page, which is
        outside both trees. Point those at the tree this tab is showing. */ -}}
 {{- $rendered = replace $rendered "/docs/start/latest/" (printf "/docs/%s/%s/" $section $version) -}}

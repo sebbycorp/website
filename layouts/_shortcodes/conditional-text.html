@@ -1,0 +1,28 @@
+{{- /*
+  Same shortcode as docs-theme-extras v0.7.1, plus one input.
+
+  mode-body sets Page.Store "modeBodySection" to kubernetes or standalone
+  while it renders a tab. That value is the condition for gates inside the
+  embedded page. With the store empty, this matches the theme: the condition
+  still comes from the URL, and an empty condition still drops the body.
+*/ -}}
+{{- $ctx := partial "utils/page-context.html" . -}}
+{{- $condition := $ctx.condition -}}
+{{- $forced := .Page.Store.Get "modeBodySection" -}}
+{{- if $forced -}}
+  {{- $condition = $forced -}}
+{{- end -}}
+
+{{- if ne $condition "" -}}
+  {{- $tokens := slice $condition -}}
+  {{- if not $forced -}}
+    {{- with $ctx.sectionSegment -}}
+      {{- $tokens = $tokens | append . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if partial "utils/gate-decide.html" (dict "sc" . "tokens" $tokens) -}}
+    {{- partial "utils/gate-emit.html" (dict "sc" . "inner" .Inner) -}}
+  {{- end -}}
+{{- else if not site.Params.sections -}}
+  {{- warnf "conditional-text at %s cannot fire: this site registers no [params.sections], so utils/page-context resolves no build condition for any page and BOTH include-if and exclude-if emit nothing. Set `params.buildCondition` to the token the docs hub uses for this product, or remove the gate. See docs-theme-extras USAGE.md, \"conditional-text contract\"." .Position -}}
+{{- end -}}
