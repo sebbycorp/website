@@ -147,7 +147,7 @@ helm upgrade -i -n {{< reuse "agw-docs/snippets/namespace.md" >}} {{< reuse "agw
       ```
 
       > [!NOTE]
-      > The control plane pod does not set a `seccompProfile`, so `helm` might print a PodSecurity warning for the `restricted` profile. The pod still runs unless the namespace enforces the `restricted` Pod Security Standard.
+      > The control plane chart does not set a `securityContext` that meets the `restricted` Pod Security Standard. The controller container has no `seccompProfile`, so `helm` can print a PodSecurity warning. The pod still runs when the namespace warns at `restricted`. A namespace that enforces `restricted` rejects the pod.
 
 1. Verify that the control plane is up and running.
 

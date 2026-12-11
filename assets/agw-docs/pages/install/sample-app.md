@@ -31,7 +31,7 @@ Install the sample httpbin app.
    kubectl apply -f https://raw.githubusercontent.com/kgateway-dev/kgateway/refs/heads/main/examples/httpbin.yaml
    ```
 
-   The sample manifest does not set a restricted `securityContext`, so `kubectl` might print PodSecurity warnings. The app still runs unless the namespace enforces the `restricted` Pod Security Standard.
+   The sample manifest does not set a `securityContext` that meets the `restricted` Pod Security Standard. `kubectl` can warn that the `httpbin` and `curl` containers must set `allowPrivilegeEscalation: false`, drop all capabilities, set `runAsNonRoot: true`, and set `seccompProfile.type` to `RuntimeDefault` or `Localhost`. The pods still run when the namespace warns at `restricted`. A namespace that enforces `restricted` rejects them.
 
 2. Verify that the httpbin app is up and running.
 
