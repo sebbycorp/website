@@ -110,11 +110,40 @@ You add the gateway and route from the UI, so you can start agentgateway without
    EOF
    ```
 
+{{< version exclude-if="1.8.x,main" >}}
 2. In a separate terminal, start agentgateway with the configuration file.
 
    ```sh
    agentgateway -f config.yaml
    ```
+{{< /version >}}
+{{< version include-if="1.8.x,main" >}}
+2. Start agentgateway with the configuration file.
+
+   {{< tabs >}}
+   {{% tab name="Binary" %}}
+   In a separate terminal, run:
+
+   ```sh
+   agentgateway -f config.yaml
+   ```
+   {{% /tab %}}
+   {{% tab name="Docker" %}}
+   On Linux, run the container with `--network host`. The backend address `127.0.0.1:8000` is the host loopback, and step 1 publishes httpbin there.
+
+   ```sh
+   docker run -d --name agentgateway --network host \
+     -v "$PWD/config.yaml:/config.yaml" \
+     {{< reuse "agw-docs/standalone/image-ref.md" >}}:{{< reuse "agw-docs/versions/image-tag.md" >}} \
+     -f /config.yaml
+   ```
+
+   On macOS and Windows, `--network host` does not connect the container to the host. Put agentgateway and httpbin on one Docker network and set the backend host to the httpbin container name, or set the backend to `host.docker.internal:8000`.
+
+   Skip the binary install in Before you begin. When you finish, remove the container with `docker rm -f agentgateway`.
+   {{% /tab %}}
+   {{< /tabs >}}
+{{< /version >}}
 {{% /tab %}}
 {{< /tabs >}}
 
