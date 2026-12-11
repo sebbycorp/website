@@ -142,7 +142,8 @@ In the routing examples, a `backends.host` of `localhost` is the gateway process
 
 The v1.8.1 image tries to write a generated session key into the mounted configuration file at startup. The [Docker installation]({{< link-hextra path="/documentation/setup/install/docker/" >}}) page documents `SESSION_KEY` for a read-only mount, and `--user "$(id -u):$(id -g)"` so the container writes the file as your user. The mounted file has to be readable by uid 65532 unless `--user` is the host user.
 
-It is common to pair `jwtAuth` with `authorization`, using the `claims` from the verified JWT.
+It is common to pair `jwtAuth` with `authorization`, using the claims from the verified JWT. The examples allow `/admin` when `jwt.groups` contains `admins`. `jwt.groups` matches a `groups` claim. Entra puts an app role in the `roles` claim, and an app-role token does not include `groups`. Use `jwt.roles.contains("mcp.admin")`.
+
 For example:
 
 {{< tabs >}}
