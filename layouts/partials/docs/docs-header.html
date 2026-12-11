@@ -1,0 +1,93 @@
+{{- /*
+  Docs-only header. Marketing pages keep layouts/partials/nav.html.
+  The logo goes to the site home. Search, version, deployment, GitHub,
+  and the theme toggle sit in the bar. The product row replaces the
+  Documentation / Integrations / Reference band.
+*/ -}}
+{{- $ctx := partial "docs/docs-context.html" . -}}
+<div class="agw-docs-chrome">
+  <header class="agw-docs-nav">
+    <div class="agw-docs-nav-inner">
+      <button type="button" class="agw-docs-sidebar-btn" aria-label="Open sidebar" onclick="toggleMobileSidebar()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M4 6h16M4 12h10M4 18h16"/></svg>
+      </button>
+      <a class="agw-docs-logo" href="{{ relURL "" }}" aria-label="agentgateway website">
+        <img src="/logo.svg" alt="" class="dark:hidden" height="28" />
+        <img src="/logo-dark.svg" alt="" class="hidden dark:block" height="28" />
+      </a>
+      <div class="agw-docs-nav-tools">
+        <details class="agw-docs-menu agw-docs-desktop-only">
+          <summary>{{ $ctx.versionLabel }}</summary>
+          <div class="agw-docs-menu-panel">
+            {{- range $ctx.versionLinks }}
+            <a href="{{ .url }}"{{ if .current }} aria-current="true"{{ end }}>{{ .label }}</a>
+            {{- end }}
+          </div>
+        </details>
+        <details class="agw-docs-menu agw-docs-desktop-only">
+          <summary>{{ $ctx.deployLabel }}</summary>
+          <div class="agw-docs-menu-panel">
+            {{- range $ctx.deployLinks }}
+            <a href="{{ .url }}"{{ if .current }} aria-current="true"{{ end }}>{{ .label }}</a>
+            {{- end }}
+          </div>
+        </details>
+        <div class="agw-docs-search agw-docs-desktop-only">
+          {{- partial "search.html" (dict "location" "navbar") -}}
+        </div>
+        <a class="agw-docs-icon-btn" href="https://github.com/agentgateway/agentgateway" target="_blank" rel="noreferrer" title="GitHub" aria-label="GitHub">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.79-.26.79-.58v-2.23c-3.34.73-4.03-1.42-4.03-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.66 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.19.7.8.58A12 12 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+        </a>
+        {{- partial "theme-toggle.html" (dict "iconHeight" 20 "hideLabel" true "location" "top" "class" "hx:p-2") -}}
+        <button type="button" class="agw-docs-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="agw-docs-drawer">
+          <svg class="agw-burger" width="18" height="14" viewBox="0 0 16 12" fill="currentColor" aria-hidden="true"><path d="M.9 0h14.2v2.5H.9zM.9 4.75h14.2v2.5H.9zM.9 9.5h14.2V12H.9z"/></svg>
+          <svg class="agw-x" width="14" height="14" viewBox="0 0 13 12" fill="currentColor" aria-hidden="true"><path d="M6.12 4.22 10.27.08l1.77 1.77L7.9 6l4.14 4.15-1.78 1.77L6.12 7.78 1.97 11.92.2 10.15 4.34 6 .19 1.85 1.97.08z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="agw-docs-drawer" class="agw-docs-drawer" hidden>
+      <div class="agw-docs-drawer-search">{{- partial "search.html" (dict "location" "navbar") -}}</div>
+      <div class="agw-docs-drawer-group">
+        <p>Version</p>
+        {{- range $ctx.versionLinks }}
+        <a href="{{ .url }}"{{ if .current }} aria-current="true"{{ end }}>{{ .label }}</a>
+        {{- end }}
+      </div>
+      <div class="agw-docs-drawer-group">
+        <p>Deployment</p>
+        {{- range $ctx.deployLinks }}
+        <a href="{{ .url }}"{{ if .current }} aria-current="true"{{ end }}>{{ .label }}</a>
+        {{- end }}
+      </div>
+      <div class="agw-docs-drawer-group">
+        <p>Website</p>
+        <a href="{{ relURL "" }}">Home</a>
+        <a href="{{ relURL "models/" }}">Models</a>
+        <a href="{{ relURL "blog/" }}">Blog</a>
+        <a href="{{ relURL "enterprise/" }}">Enterprise</a>
+      </div>
+    </div>
+  </header>
+  <nav class="product-subnav" aria-label="agentgateway docs">
+    <div class="product-subnav-inner">
+      <a class="product-subnav-link product-subnav-home" href="{{ $ctx.docsHome }}" aria-label="Docs home">
+        <svg class="product-subnav-home-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg>
+      </a>
+      {{- range $ctx.areas }}
+      <a class="product-subnav-link{{ if .active }} is-active{{ end }}" href="{{ .url }}"{{ if .active }} aria-current="true"{{ end }}>{{ .label }}</a>
+      {{- end }}
+    </div>
+  </nav>
+</div>
+<script>
+(function () {
+  var btn = document.querySelector('.agw-docs-menu-btn');
+  var drawer = document.getElementById('agw-docs-drawer');
+  if (!btn || !drawer) return;
+  btn.addEventListener('click', function () {
+    var open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+    drawer.hidden = open;
+  });
+})();
+</script>

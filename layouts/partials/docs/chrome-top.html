@@ -1,21 +1,12 @@
 {{- /*
   Extension slot from docs-theme-extras (partials/docs/chrome-top.html).
 
-  This site renders its OWN navbar (`partials/nav.html`) and hides the theme's,
-  which is why its docs layouts used to be full forks of
-  layouts/docs/{single,list}.html. That fork is what kept the module's
-  `version-banner`, `page-badges`, `components/page-context-menu` and
-  `displayPagination` handling from ever reaching this site.
-
-  Everything site-specific now lives in this one file. Do NOT reinstate the
-  layout forks.
-
-  Note: the module default is called by its own name below. Calling
-  `partial "docs/chrome-top.html"` here would resolve back to THIS file and
-  recurse forever.
+  Docs pages use docs/docs-header.html (logo, search, version, deployment,
+  GitHub, theme, and the product row). Marketing pages still call
+  layouts/partials/nav.html themselves. The theme navbar stays suppressed
+  by layouts/_partials/navbar.html.
 */ -}}
 <style>
-  /* Hide Hextra theme navbar on docs pages - we use custom nav.html instead */
   .nav-container,
   .hx\:sticky.hx\:top-0,
   div.nav-container {
@@ -23,41 +14,5 @@
     visibility: hidden !important;
   }
 </style>
-{{ partial "nav.html" . }}
-{{- /* `agw-chrome-top` is the hook custom.css uses to correct this wrapper's
-       navbar clearance on docTabs pages. `lg:pt-20` reserves 80px for a navbar
-       that actually measures 93px; see the --agw-navbar-h block in custom.css
-       for why the shortfall only shows up once the tab band is sticky. */ -}}
-<div class="agw-chrome-top w-full z-10 pt-10 lg:pt-20">
-  {{ partial "docs/announcement-banner.html" . }}
-  {{- $rel := strings.TrimSuffix "/" .RelPermalink -}}
-  {{- $docsHome := strings.TrimSuffix "/" (relURL "docs") -}}
-  {{- $onGuides := or (eq $rel $docsHome) (strings.HasPrefix .RelPermalink (printf "%s/" (relURL "docs/start"))) -}}
-  {{- if $onGuides -}}
-    {{- $items := slice
-      (dict "label" "Overview" "href" (relURL "docs/") "exact" true)
-      (dict "label" "Get started" "href" (relURL "docs/start/latest/install/"))
-      (dict "label" "Helm" "href" (relURL "docs/start/latest/helm/"))
-      (dict "label" "Models" "href" (relURL "docs/start/latest/llm/"))
-      (dict "label" "MCP" "href" (relURL "docs/start/latest/mcp/"))
-      (dict "label" "Security" "href" (relURL "docs/start/latest/jwt/"))
-      (dict "label" "Observability" "href" (relURL "docs/start/latest/metrics/"))
-    -}}
-    <nav class="agw-guide-subnav" aria-label="Guides">
-      <a class="agw-guide-home" href="{{ relURL "docs/" }}" aria-label="Docs home">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 10v10h14V10"/></svg>
-      </a>
-      {{- range $items -}}
-        {{- $href := strings.TrimSuffix "/" .href -}}
-        {{- $here := strings.TrimSuffix "/" $.RelPermalink -}}
-        {{- $on := false -}}
-        {{- if .exact -}}
-          {{- $on = eq $here $href -}}
-        {{- else -}}
-          {{- $on = or (eq $here $href) (strings.HasPrefix $here (printf "%s/" $href)) -}}
-        {{- end -}}
-        <a href="{{ .href }}"{{ if $on }} aria-current="page"{{ end }}>{{ .label }}</a>
-      {{- end -}}
-    </nav>
-  {{- end -}}
-</div>
+{{ partial "docs/docs-header.html" . }}
+<div class="agw-chrome-top w-full"></div>

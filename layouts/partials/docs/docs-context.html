@@ -1,0 +1,136 @@
+{{- /*
+  Where the current docs page sits, and the links for the docs header.
+
+  section: kubernetes, standalone, start, or empty on /docs itself
+  version: latest, main, or empty above a version
+  The product row is the same on every docs page. Guide items stay in the
+  start tree. Integrations, Reference, and Release notes stay in the
+  Kubernetes or standalone tree the reader is in (Kubernetes when they
+  are on a guide or the docs home).
+*/ -}}
+{{- $rel := strings.TrimSuffix "/" .RelPermalink -}}
+{{- $segments := split $rel "/" -}}
+{{- $docsAt := -1 -}}
+{{- range $i, $s := $segments -}}
+  {{- if and (eq $docsAt -1) (eq $s "docs") -}}{{- $docsAt = $i -}}{{- end -}}
+{{- end -}}
+{{- $section := "" -}}
+{{- $version := "" -}}
+{{- $tail := "" -}}
+{{- if ge $docsAt 0 -}}
+  {{- $after := after (add $docsAt 1) $segments -}}
+  {{- if ge (len $after) 1 -}}{{- $section = index $after 0 -}}{{- end -}}
+  {{- if ge (len $after) 2 -}}{{- $version = index $after 1 -}}{{- end -}}
+  {{- if gt (len $after) 2 -}}
+    {{- $tail = delimit (after 2 $after) "/" -}}
+  {{- end -}}
+{{- end -}}
+{{- if not (in (slice "kubernetes" "standalone" "start") $section) -}}
+  {{- $section = "" -}}
+  {{- $version = "" -}}
+  {{- $tail = "" -}}
+{{- end -}}
+{{- if and $version (not (in (slice "latest" "main") $version)) -}}
+  {{- $tail = "" -}}
+  {{- $version = "" -}}
+{{- end -}}
+{{- $ver := $version | default "latest" -}}
+{{- $tree := $section -}}
+{{- if not (in (slice "kubernetes" "standalone") $tree) -}}{{- $tree = "kubernetes" -}}{{- end -}}
+
+{{- $first := index (split $tail "/") 0 | default "" -}}
+{{- $area := "" -}}
+{{- if eq $section "start" -}}
+  {{- if in (slice "" "install" "helm") $first -}}{{- $area = "get-started" -}}
+  {{- else if in (slice "llm" "anthropic" "gemini") $first -}}{{- $area = "models" -}}
+  {{- else if in (slice "mcp" "mcp-auth" "mcp-multiplex" "a2a") $first -}}{{- $area = "mcp" -}}
+  {{- else if in (slice "jwt" "rate-limit" "cors") $first -}}{{- $area = "security" -}}
+  {{- else if in (slice "metrics" "tracing") $first -}}{{- $area = "observability" -}}
+  {{- end -}}
+{{- else if in (slice "integrations" "reference" "release-notes" "documentation") $first -}}
+  {{- $area = $first -}}
+{{- end -}}
+
+{{- $row := slice
+  (dict "id" "get-started" "label" "Get started" "path" (printf "docs/start/%s/install/" $ver))
+  (dict "id" "models" "label" "Models" "path" (printf "docs/start/%s/llm/" $ver))
+  (dict "id" "mcp" "label" "MCP and agents" "path" (printf "docs/start/%s/mcp/" $ver))
+  (dict "id" "security" "label" "Security" "path" (printf "docs/start/%s/jwt/" $ver))
+  (dict "id" "observability" "label" "Observability" "path" (printf "docs/start/%s/metrics/" $ver))
+  (dict "id" "documentation" "label" "Documentation" "path" (printf "docs/%s/%s/documentation/" $tree $ver))
+  (dict "id" "integrations" "label" "Integrations" "path" (printf "docs/%s/%s/integrations/" $tree $ver))
+  (dict "id" "reference" "label" "Reference" "path" (printf "docs/%s/%s/reference/" $tree $ver))
+  (dict "id" "release-notes" "label" "Release notes" "path" (printf "docs/%s/%s/release-notes/" $tree $ver))
+-}}
+{{- $areas := slice -}}
+{{- $areaLabel := "" -}}
+{{- $areaURL := "" -}}
+{{- range $row -}}
+  {{- $url := relURL .path -}}
+  {{- $on := eq $area .id -}}
+  {{- if $on -}}
+    {{- $areaLabel = .label -}}
+    {{- $areaURL = $url -}}
+  {{- end -}}
+  {{- $areas = $areas | append (dict "id" .id "label" .label "url" $url "active" $on) -}}
+{{- end -}}
+{{- if and (eq $area "documentation") (in (slice "kubernetes" "standalone") $section) -}}
+  {{- $areaLabel = "Documentation" -}}
+  {{- $areaURL = relURL (printf "docs/%s/%s/documentation/" $section $ver) -}}
+{{- end -}}
+
+{{- $versionLabel := "1.8 (latest)" -}}
+{{- $versionLinks := slice -}}
+{{- range site.Params.versions -}}
+  {{- $lv := .linkVersion -}}
+  {{- $label := .dropdown | default .version -}}
+  {{- $sec := $section | default "start" -}}
+  {{- $dest := printf "/docs/%s/%s/" $sec $lv -}}
+  {{- if $tail -}}{{- $dest = printf "/docs/%s/%s/%s/" $sec $lv $tail -}}{{- end -}}
+  {{- $found := site.GetPage (strings.TrimSuffix "/" $dest) -}}
+  {{- if not $found -}}
+    {{- $found = site.GetPage (printf "/docs/%s/%s" $sec $lv) -}}
+  {{- end -}}
+  {{- $url := relURL (printf "docs/%s/%s/" $sec $lv) -}}
+  {{- with $found -}}{{- $url = .RelPermalink -}}{{- end -}}
+  {{- $current := eq $lv $ver -}}
+  {{- if and $current .dropdown -}}{{- $versionLabel = .dropdown -}}{{- end -}}
+  {{- $versionLinks = $versionLinks | append (dict "label" $label "url" $url "current" $current) -}}
+{{- end -}}
+
+{{- $deployLabel := "Guides" -}}
+{{- if eq $section "kubernetes" -}}{{- $deployLabel = "Kubernetes" -}}
+{{- else if eq $section "standalone" -}}{{- $deployLabel = "Standalone" -}}
+{{- end -}}
+{{- $deployLinks := slice -}}
+{{- range slice "kubernetes" "standalone" -}}
+  {{- $name := . -}}
+  {{- $label := cond (eq . "kubernetes") "Kubernetes" "Standalone" -}}
+  {{- $dest := printf "/docs/%s/%s/" $name $ver -}}
+  {{- if and $tail (in (slice "kubernetes" "standalone") $section) -}}
+    {{- $dest = printf "/docs/%s/%s/%s/" $name $ver $tail -}}
+  {{- end -}}
+  {{- $found := site.GetPage (strings.TrimSuffix "/" $dest) -}}
+  {{- if not $found -}}
+    {{- $found = site.GetPage (printf "/docs/%s/%s" $name $ver) -}}
+  {{- end -}}
+  {{- $url := relURL (printf "docs/%s/%s/" $name $ver) -}}
+  {{- with $found -}}{{- $url = .RelPermalink -}}{{- end -}}
+  {{- $deployLinks = $deployLinks | append (dict "label" $label "url" $url "current" (eq $section $name)) -}}
+{{- end -}}
+{{- if eq $section "start" -}}
+  {{- $deployLinks = $deployLinks | append (dict "label" "Guides" "url" (relURL (printf "docs/start/%s/" $ver)) "current" true) -}}
+{{- end -}}
+
+{{- return dict
+  "section" $section
+  "version" $ver
+  "versionLabel" $versionLabel
+  "versionLinks" $versionLinks
+  "deployLabel" $deployLabel
+  "deployLinks" $deployLinks
+  "areas" $areas
+  "areaLabel" $areaLabel
+  "areaURL" $areaURL
+  "docsHome" (relURL "docs/")
+-}}
