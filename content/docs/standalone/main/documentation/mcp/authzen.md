@@ -4,14 +4,11 @@ weight: 42
 description: Ask an OpenID AuthZEN policy decision point before an MCP tools/call is forwarded.
 ---
 
-> [!NOTE]
-> Draft: written and tested by the docs factory, pending review.
-
 [OpenID AuthZEN](https://openid.net/specs/openid-authzen-authorization-api-1_0-ID1.html) is an HTTP API for a policy decision. Agentgateway does not have an AuthZEN policy type. The configuration on this page sends `tools/call` to a decision point with `extAuthz`, then allows the call only when the JSON body says `"decision": true`.
 
 `initialize` and `tools/list` do not carry `mcp.tool`, so the `extAuthz` condition skips them. The decision point is called only for a tool call.
 
-The [mcp-authzen example](https://github.com/agentgateway/agentgateway/tree/v1.8.1/examples/mcp-authzen) in the agentgateway repository uses Keycloak as the issuer and the decision point, and it exchanges the caller's token before calling AuthZEN. That exchange is specific to the example's Keycloak client. The steps here use a local signing key and a local decision point so the same gateway rules can run without an identity-provider account.
+The steps below use a local signing key and a local decision point, so they run without an identity-provider account. For Keycloak as both the issuer and the decision point, including the token exchange that setup uses, see the [mcp-authzen example](https://github.com/agentgateway/agentgateway/tree/v1.8.1/examples/mcp-authzen). That exchange is specific to the example's Keycloak client. It is not part of the AuthZEN evaluation request.
 
 ## Before you begin
 
