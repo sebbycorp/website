@@ -32,6 +32,8 @@ Additionally, authentication can run in three different modes:
 * **Permissive**: Requests are never rejected. This is useful for usage of claims in later steps (authorization, logging, etc).  
   *Warning*: This allows requests without a JWT token!
 
+In `strict` mode, a missing token or a token that does not verify returns a `401` response and the plain-text body `authentication failed`. A missing token also sends `www-authenticate: Bearer`.
+
 After it validates a token, agentgateway removes the token from the location that it was read from, so that the backend does not receive the client's credential. Two settings change that.
 
 * Set `preserveToken: true` on the `jwtAuth` policy to leave the validated token where it was found. Use this setting when another policy on the same route reads the token from the request, such as an [OAuth token exchange]({{< link-hextra path="/documentation/configuration/security/backend-authn/token-exchange/standard/" >}}) that takes it as the subject token. In an MCP route, this setting also lets `mcpAuthentication` validate the same token after `jwtAuth` validates the token.
@@ -269,7 +271,7 @@ By default, agentgateway reads the token from the `Authorization` header. The to
 | `cookie` | Read the token from the cookie that `name` sets. |
 | `expression` | Read the token from the result of a CEL expression. Agentgateway does not remove a token that a CEL expression returns, as described in [Remove a token that a CEL expression reads](#expression-location). |
 
-When you set `location`, agentgateway reads the token only from the configured location and ignores a token in the `Authorization` header. In `strict` mode, a request that sends the token only in the `Authorization` header is rejected with a `401` response. After validating the token, agentgateway removes the token from the configured location before forwarding the request, unless you set `preserveToken: true`. The following example reads the token from the `x-jwt-token` header.
+When you set `location`, agentgateway reads the token only from the configured location and ignores a token in the `Authorization` header. In `strict` mode, a request that sends the token only in the `Authorization` header is rejected with a `401` response. The body is `authentication failed`, and the response sends `www-authenticate: Bearer`. After validating the token, agentgateway removes the token from the configured location before forwarding the request, unless you set `preserveToken: true`. The following example reads the token from the `x-jwt-token` header.
 
 ```yaml
 jwtAuth:
