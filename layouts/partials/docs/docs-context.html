@@ -41,25 +41,26 @@
 {{- $first := index (split $tail "/") 0 | default "" -}}
 {{- $area := "" -}}
 {{- if eq $section "start" -}}
-  {{- if in (slice "" "install" "helm") $first -}}{{- $area = "get-started" -}}
+  {{- if eq $first "" -}}{{- $area = "guides" -}}
+  {{- else if in (slice "install" "helm") $first -}}{{- $area = "get-started" -}}
   {{- else if in (slice "llm" "anthropic" "gemini") $first -}}{{- $area = "models" -}}
   {{- else if in (slice "mcp" "mcp-auth" "mcp-multiplex" "a2a") $first -}}{{- $area = "mcp" -}}
   {{- else if in (slice "jwt" "rate-limit" "cors") $first -}}{{- $area = "security" -}}
   {{- else if in (slice "metrics" "tracing") $first -}}{{- $area = "observability" -}}
+  {{- else -}}{{- $area = "guides" -}}
   {{- end -}}
 {{- else if in (slice "integrations" "reference" "release-notes" "documentation") $first -}}
   {{- $area = $first -}}
 {{- end -}}
 
+{{- /* The product row is the five places a reader goes. Topic groups
+       (Models, MCP, Security, Observability) stay in the sidebar. */ -}}
 {{- $row := slice
   (dict "id" "get-started" "label" "Get started" "path" (printf "docs/start/%s/install/" $ver))
-  (dict "id" "models" "label" "Models" "path" (printf "docs/start/%s/llm/" $ver))
-  (dict "id" "mcp" "label" "MCP and agents" "path" (printf "docs/start/%s/mcp/" $ver))
-  (dict "id" "security" "label" "Security" "path" (printf "docs/start/%s/jwt/" $ver))
-  (dict "id" "observability" "label" "Observability" "path" (printf "docs/start/%s/metrics/" $ver))
+  (dict "id" "guides" "label" "Guides" "path" (printf "docs/start/%s/" $ver))
   (dict "id" "documentation" "label" "Documentation" "path" (printf "docs/%s/%s/documentation/" $tree $ver))
-  (dict "id" "integrations" "label" "Integrations" "path" (printf "docs/%s/%s/integrations/" $tree $ver))
   (dict "id" "reference" "label" "Reference" "path" (printf "docs/%s/%s/reference/" $tree $ver))
+  (dict "id" "integrations" "label" "Integrations" "path" (printf "docs/%s/%s/integrations/" $tree $ver))
   (dict "id" "release-notes" "label" "Release notes" "path" (printf "docs/%s/%s/release-notes/" $tree $ver))
 -}}
 {{- $areas := slice -}}
@@ -67,7 +68,7 @@
 {{- $areaURL := "" -}}
 {{- range $row -}}
   {{- $url := relURL .path -}}
-  {{- $on := eq $area .id -}}
+  {{- $on := or (eq $area .id) (and (eq .id "guides") (in (slice "models" "mcp" "security" "observability") $area)) -}}
   {{- if $on -}}
     {{- $areaLabel = .label -}}
     {{- $areaURL = $url -}}
@@ -77,6 +78,16 @@
 {{- if and (eq $area "documentation") (in (slice "kubernetes" "standalone") $section) -}}
   {{- $areaLabel = "Documentation" -}}
   {{- $areaURL = relURL (printf "docs/%s/%s/documentation/" $section $ver) -}}
+{{- end -}}
+{{- $crumbs := dict
+  "models" (dict "label" "Models" "path" (printf "docs/start/%s/llm/" $ver))
+  "mcp" (dict "label" "MCP and agents" "path" (printf "docs/start/%s/mcp/" $ver))
+  "security" (dict "label" "Security" "path" (printf "docs/start/%s/jwt/" $ver))
+  "observability" (dict "label" "Observability" "path" (printf "docs/start/%s/metrics/" $ver))
+-}}
+{{- with index $crumbs $area -}}
+  {{- $areaLabel = .label -}}
+  {{- $areaURL = relURL .path -}}
 {{- end -}}
 
 {{- $versionLabel := "1.8 (latest)" -}}

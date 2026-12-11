@@ -49,44 +49,21 @@ sidebar:
         page: tracing
 ---
 
-{{< landing-hero title="Guides" ui-nav="Routes|Listeners|LLM|MCP|Policies" ui-product="agentgateway" ui-heading="Routes" ui-text="The same guides for Kubernetes and standalone." ui-tiles="Listeners::4|Routes::8|Policies::3" >}}
+Each guide has a Kubernetes tab and a standalone tab. The choice is remembered in this browser.
 
-{{< cards cols="3" >}}
-  {{< card title="Get started" path="/latest/install/" icon="terminal" subtitle="Install on Kubernetes, or run the binary." >}}
-  {{< card title="Helm" path="/latest/helm/" icon="cube" subtitle="Install the control-plane chart, or the standalone chart." >}}
-  {{< card title="OpenAI" path="/latest/llm/" icon="sparkles" subtitle="Send chat requests through the proxy." >}}
-{{< /cards >}}
-
-## Models
-
-{{< cards cols="3" >}}
-  {{< card title="Anthropic" path="/latest/anthropic/" icon="sparkles" subtitle="Call Claude through the proxy." >}}
-  {{< card title="Gemini" path="/latest/gemini/" icon="sparkles" subtitle="Call Gemini through the proxy." >}}
-{{< /cards >}}
-
-## MCP and agents
-
-{{< cards cols="3" >}}
-  {{< card title="MCP" path="/latest/mcp/" icon="server" subtitle="Connect one tool server." >}}
-  {{< card title="MCP authentication" path="/latest/mcp-auth/" icon="lock-closed" subtitle="Require OAuth on an MCP server." >}}
-  {{< card title="MCP multiplexing" path="/latest/mcp-multiplex/" icon="collection" subtitle="Federate several MCP servers." >}}
-  {{< card title="A2A" path="/latest/a2a/" icon="user-group" subtitle="Route to an agent-to-agent server." >}}
-{{< /cards >}}
-
-## Security
-
-{{< cards cols="3" >}}
-  {{< card title="JWT" path="/latest/jwt/" icon="key" subtitle="Verify tokens on incoming requests." >}}
-  {{< card title="Rate limiting" path="/latest/rate-limit/" icon="clock" subtitle="Cap how fast clients can call." >}}
-  {{< card title="CORS" path="/latest/cors/" icon="globe" subtitle="Allow a browser on another origin." >}}
-{{< /cards >}}
-
-## Observability
-
-{{< cards cols="3" >}}
-  {{< card title="Metrics" path="/latest/metrics/" icon="chart-bar" subtitle="Scrape the Prometheus endpoint." >}}
-  {{< card title="Tracing" path="/latest/tracing/" icon="search" subtitle="Export OTLP traces." >}}
-{{< /cards >}}
+<ul class="agw-guide-list">
+  <li><a href="{{< relref "install" >}}">Get started</a><span>Install the binary, or the control plane.</span></li>
+  <li><a href="{{< relref "helm" >}}">Helm</a><span>The control-plane chart, or the standalone chart.</span></li>
+  <li><a href="{{< relref "llm" >}}">OpenAI</a><span>Send a chat request through the proxy.</span></li>
+  <li><a href="{{< relref "anthropic" >}}">Anthropic</a><span>Call Claude through the proxy.</span></li>
+  <li><a href="{{< relref "gemini" >}}">Gemini</a><span>Call Gemini through the proxy.</span></li>
+  <li><a href="{{< relref "mcp" >}}">MCP</a><span>Connect one tool server.</span></li>
+  <li><a href="{{< relref "mcp-auth" >}}">MCP authentication</a><span>Require OAuth on an MCP server.</span></li>
+  <li><a href="{{< relref "a2a" >}}">A2A</a><span>Route to an agent-to-agent server.</span></li>
+  <li><a href="{{< relref "jwt" >}}">JWT</a><span>Verify tokens on incoming requests.</span></li>
+  <li><a href="{{< relref "metrics" >}}">Metrics</a><span>Scrape the Prometheus endpoint.</span></li>
+  <li><a href="{{< relref "tracing" >}}">Tracing</a><span>Export OTLP traces.</span></li>
+</ul>
 
 {{< tabs >}}
 {{% tab name="Kubernetes" %}}

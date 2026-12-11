@@ -1,0 +1,100 @@
+{{- $ver := "latest" -}}
+<div class="agw-land">
+  <section class="agw-land-hero">
+    <p class="agw-land-kicker">Documentation</p>
+    <h1>Route LLM, MCP, and API traffic through one proxy.</h1>
+    <p class="agw-land-lede">agentgateway is an open source proxy. Run it on Kubernetes or as a single process. The guides cover both.</p>
+    <div class="agw-land-actions">
+      <a class="agw-land-primary" href="{{ relURL (printf "docs/start/%s/install/" $ver) }}">Get started</a>
+      <a class="agw-land-secondary" href="{{ relURL (printf "docs/start/%s/helm/" $ver) }}">Install with Helm</a>
+    </div>
+    <div class="agw-install">
+      <div class="agw-install-switch" role="tablist" aria-label="Install command">
+        <button type="button" role="tab" aria-selected="true" data-install="standalone">Standalone</button>
+        <button type="button" role="tab" aria-selected="false" data-install="kubernetes">Kubernetes</button>
+      </div>
+      <div class="agw-install-bar">
+        <code id="agw-install-cmd">curl -sL https://agentgateway.dev/install | bash</code>
+        <button type="button" class="agw-install-copy" data-copy>Copy</button>
+      </div>
+      <p class="agw-install-note" id="agw-install-note">Installs the binary. <a href="{{ relURL (printf "docs/standalone/%s/documentation/setup/install/docker/" $ver) }}">Run it with Docker</a> instead.</p>
+    </div>
+  </section>
+
+  <section class="agw-land-block">
+    <h2>Choose your path</h2>
+    <div class="agw-paths">
+      <a href="{{ relURL (printf "docs/start/%s/llm/" $ver) }}">
+        <span>Route LLM traffic</span>
+        <small>OpenAI, Anthropic, or Gemini through the proxy.</small>
+      </a>
+      <a href="{{ relURL (printf "docs/start/%s/mcp-auth/" $ver) }}">
+        <span>Secure MCP servers</span>
+        <small>Require OAuth before a tool server answers.</small>
+      </a>
+      <a href="{{ relURL (printf "docs/start/%s/a2a/" $ver) }}">
+        <span>Connect A2A agents</span>
+        <small>Route a request to an agent-to-agent server.</small>
+      </a>
+      <a href="{{ relURL (printf "docs/start/%s/jwt/" $ver) }}">
+        <span>Protect APIs</span>
+        <small>Check a JWT before the request is forwarded.</small>
+      </a>
+    </div>
+  </section>
+
+  <section class="agw-land-block">
+    <h2>Popular guides</h2>
+    <ul class="agw-guide-list">
+      <li><a href="{{ relURL (printf "docs/start/%s/install/" $ver) }}">Get started</a><span>Install the binary, or the control plane.</span></li>
+      <li><a href="{{ relURL (printf "docs/start/%s/helm/" $ver) }}">Helm</a><span>The control-plane chart, or the standalone chart.</span></li>
+      <li><a href="{{ relURL (printf "docs/start/%s/llm/" $ver) }}">OpenAI</a><span>Send a chat request through the proxy.</span></li>
+      <li><a href="{{ relURL (printf "docs/start/%s/mcp/" $ver) }}">MCP</a><span>Connect one tool server.</span></li>
+      <li><a href="{{ relURL (printf "docs/start/%s/metrics/" $ver) }}">Metrics</a><span>Scrape the Prometheus endpoint.</span></li>
+    </ul>
+  </section>
+
+  <p class="agw-land-aside">For an AI coding assistant, install the <a href="{{ relURL (printf "docs/standalone/%s/documentation/quickstart/ai-assistant/" $ver) }}">standalone skill</a> or the <a href="{{ relURL (printf "docs/kubernetes/%s/documentation/quickstart/ai-assistant/" $ver) }}">Kubernetes skill</a>.</p>
+
+  <nav class="agw-land-quiet" aria-label="More documentation">
+    <a href="{{ relURL (printf "docs/kubernetes/%s/documentation/" $ver) }}">Kubernetes docs</a>
+    <a href="{{ relURL (printf "docs/standalone/%s/documentation/" $ver) }}">Standalone docs</a>
+    <a href="{{ relURL (printf "docs/kubernetes/%s/reference/" $ver) }}">Reference</a>
+    <a href="{{ relURL (printf "docs/kubernetes/%s/integrations/" $ver) }}">Integrations</a>
+    <a href="{{ relURL (printf "docs/kubernetes/%s/release-notes/" $ver) }}">Release notes</a>
+    <a href="https://github.com/agentgateway/agentgateway">GitHub</a>
+    <a href="https://discord.gg/y9efgEmppm">Community</a>
+  </nav>
+</div>
+<script>
+(function () {
+  var root = document.querySelector('.agw-install');
+  if (!root) return;
+  var cmd = document.getElementById('agw-install-cmd');
+  var note = document.getElementById('agw-install-note');
+  var copy = root.querySelector('[data-copy]');
+  var commands = {
+    standalone: 'curl -sL https://agentgateway.dev/install | bash',
+    kubernetes: 'helm upgrade -i -n agentgateway-system agentgateway oci://cr.agentgateway.dev/charts/agentgateway --version v1.8.1'
+  };
+  var notes = {
+    standalone: note.innerHTML,
+    kubernetes: 'Installs the chart for 1.8.1. Apply the Gateway API CRDs first. <a href="{{ relURL (printf "docs/start/%s/helm/" $ver) }}">Full Helm steps</a>.'
+  };
+  root.querySelectorAll('[data-install]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      root.querySelectorAll('[data-install]').forEach(function (b) { b.setAttribute('aria-selected', 'false'); });
+      btn.setAttribute('aria-selected', 'true');
+      var which = btn.getAttribute('data-install');
+      cmd.textContent = commands[which];
+      note.innerHTML = notes[which];
+    });
+  });
+  copy.addEventListener('click', function () {
+    var text = cmd.textContent;
+    function done() { copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy'; }, 1500); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done);
+    else done();
+  });
+})();
+</script>

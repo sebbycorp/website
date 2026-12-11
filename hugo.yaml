@@ -280,9 +280,10 @@ params:
     standalone: {}
     start: {}
 
-  # Show the left nav on /docs as well as inside a version.
+  # The docs home is the wayfinding page. The guide list lives there,
+  # so the sidebar stays off until the reader opens a guide or a tree.
   sidebar:
-    showOnLanding: true
+    showOnLanding: false
 
   gtmContainerID: "GTM-MDMTFJQC"
   # Cloudflare Turnstile site key for the docs assistant widget
