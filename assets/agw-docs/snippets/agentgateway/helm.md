@@ -20,13 +20,14 @@
    ```
    {{% /tab %}}
    {{< /tabs >}}
-   Example output:
+   Example output, shortened. The full list depends on the Gateway API version.
    ```console
-   customresourcedefinition.apiextensions.k8s.io/gatewayclasses.gateway.networking.k8s.io created
-   customresourcedefinition.apiextensions.k8s.io/gateways.gateway.networking.k8s.io created
-   customresourcedefinition.apiextensions.k8s.io/httproutes.gateway.networking.k8s.io created
-   customresourcedefinition.apiextensions.k8s.io/referencegrants.gateway.networking.k8s.io created
-   customresourcedefinition.apiextensions.k8s.io/grpcroutes.gateway.networking.k8s.io created
+   customresourcedefinition.apiextensions.k8s.io/gatewayclasses.gateway.networking.k8s.io serverside-applied
+   customresourcedefinition.apiextensions.k8s.io/gateways.gateway.networking.k8s.io serverside-applied
+   customresourcedefinition.apiextensions.k8s.io/grpcroutes.gateway.networking.k8s.io serverside-applied
+   customresourcedefinition.apiextensions.k8s.io/httproutes.gateway.networking.k8s.io serverside-applied
+   customresourcedefinition.apiextensions.k8s.io/referencegrants.gateway.networking.k8s.io serverside-applied
+   ...
    ```
 
 2. Apply the {{< reuse "/agw-docs/snippets/kgateway.md" >}} CRDs for the upgrade version by using Helm.
@@ -144,6 +145,9 @@ helm upgrade -i -n {{< reuse "agw-docs/snippets/namespace.md" >}} {{< reuse "agw
       REVISION: 1
       TEST SUITE: None
       ```
+
+      > [!NOTE]
+      > The control plane chart does not set a `securityContext` that meets the `restricted` Pod Security Standard. The controller container has no `seccompProfile`, so `helm` can print a PodSecurity warning. The pod still runs when the namespace warns at `restricted`. A namespace that enforces `restricted` rejects the pod.
 
 1. Verify that the control plane is up and running.
 
