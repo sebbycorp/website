@@ -58,15 +58,77 @@
 
 6. Deploy the httpbin app into both namespaces. The httpbin app exposes endpoints such as `/anything/...`, `/headers`, and `/delay/N` that are useful for verifying routing and policy behavior.
    ```sh
-   curl -sL https://raw.githubusercontent.com/kgateway-dev/kgateway/main/examples/httpbin.yaml \
-     | awk 'BEGIN{skip=0} /^kind: Namespace$/{skip=1} skip==0{print} /^---$/{skip=0}' \
-     | sed 's/namespace: httpbin/namespace: team1/g' \
-     | kubectl apply -f -
-
-   curl -sL https://raw.githubusercontent.com/kgateway-dev/kgateway/main/examples/httpbin.yaml \
-     | awk 'BEGIN{skip=0} /^kind: Namespace$/{skip=1} skip==0{print} /^---$/{skip=0}' \
-     | sed 's/namespace: httpbin/namespace: team2/g' \
-     | kubectl apply -f -
+   HTTPBIN=$(cat <<'EOF'
+   apiVersion: v1
+   kind: ServiceAccount
+   metadata:
+     name: httpbin
+     namespace: httpbin
+   ---
+   apiVersion: v1
+   kind: Service
+   metadata:
+     name: httpbin
+     namespace: httpbin
+     labels:
+       app: httpbin
+       service: httpbin
+   spec:
+     ports:
+       - name: http
+         port: 8000
+         targetPort: 8080
+       - name: tcp
+         port: 9000
+     selector:
+       app: httpbin
+   ---
+   apiVersion: apps/v1
+   kind: Deployment
+   metadata:
+     name: httpbin
+     namespace: httpbin
+   spec:
+     replicas: 1
+     selector:
+       matchLabels:
+         app: httpbin
+         version: v1
+     template:
+       metadata:
+         labels:
+           app: httpbin
+           version: v1
+       spec:
+         serviceAccountName: httpbin
+         containers:
+           - image: docker.io/mccutchen/go-httpbin@sha256:5104f043c6c828e3bcad6ef30a272a62303a7e7b87ef79b338feb622b89e4785
+             imagePullPolicy: IfNotPresent
+             name: httpbin
+             command: [go-httpbin]
+             args:
+               - "-port"
+               - "8080"
+               - "-max-duration"
+               - "600s"
+             ports:
+               - containerPort: 8080
+           - name: curl
+             image: curlimages/curl:7.83.1
+             resources:
+               requests:
+                 cpu: "100m"
+               limits:
+                 cpu: "200m"
+             imagePullPolicy: IfNotPresent
+             command:
+               - "tail"
+               - "-f"
+               - "/dev/null"
+   EOF
+   )
+   printf '%s\n' "$HTTPBIN" | sed 's/namespace: httpbin/namespace: team1/g' | kubectl apply -f -
+   printf '%s\n' "$HTTPBIN" | sed 's/namespace: httpbin/namespace: team2/g' | kubectl apply -f -
    ```
 
 7. Verify that the httpbin apps are up and running.
@@ -78,7 +140,7 @@
    Example output:
    ```
    NAME                       READY   STATUS    RESTARTS   AGE
-   httpbin-6bc5b79755-xlvjf   3/3     Running   0          7s
+   httpbin-6bc5b79755-xlvjf   2/2     Running   0          7s
    NAME                       READY   STATUS    RESTARTS   AGE
-   httpbin-6bc5b79755-twxq9   3/3     Running   0          6s
+   httpbin-6bc5b79755-twxq9   2/2     Running   0          6s
    ```

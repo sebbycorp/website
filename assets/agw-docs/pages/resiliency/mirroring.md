@@ -63,7 +63,7 @@ To observe and analyze shadowed traffic, you can use a tool like [Open Diffy](ht
        spec:
          serviceAccountName: httpbin
          containers:
-           - image: docker.io/mccutchen/go-httpbin:v2.6.0
+           - image: docker.io/mccutchen/go-httpbin@sha256:5104f043c6c828e3bcad6ef30a272a62303a7e7b87ef79b338feb622b89e4785
              imagePullPolicy: IfNotPresent
              name: httpbin
              command: [ go-httpbin ]

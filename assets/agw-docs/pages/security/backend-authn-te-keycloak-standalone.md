@@ -50,7 +50,7 @@ Keycloak uses the standard RFC 8693 grant, so you configure it with the generic 
 1. Run the httpbin sample app on port `8000`. The app returns the headers of each request, so you can see the token that the gateway forwards.
 
    ```sh
-   docker run -d --name httpbin -p 8000:8080 mccutchen/go-httpbin
+   docker run -d --name httpbin -p 8000:8080 docker.io/mccutchen/go-httpbin@sha256:5104f043c6c828e3bcad6ef30a272a62303a7e7b87ef79b338feb622b89e4785
    ```
 
 2. Create a configuration file. The route forwards requests to httpbin, and the `oauthTokenExchange` policy on the backend exchanges the incoming token at Keycloak first. The shell fills in your realm and client secret. If your Keycloak is not at `localhost:7080`, change `host`, and add `backendTLS` if it serves HTTPS.

@@ -32,13 +32,13 @@ Run the httpbin image so it listens on port 80 inside the container. Map it to a
 {{% tab name="Linux" %}}
 
 ```sh
-docker run --rm -d -p 8000:80 --name httpbin kennethreitz/httpbin
+docker run --rm -d -p 8000:80 --name httpbin kennethreitz/httpbin@sha256:599fe5e5073102dbb0ee3dbb65f049dab44fa9fc251f6835c9990f8fb196a72b
 ```
 {{% /tab %}}
 {{% tab name="macOS (Apple Silicon)" %}}
 
 ```sh
-docker run --rm -d -p 8000:80 --name httpbin kennethreitz/httpbin --platform linux/amd64
+docker run --rm -d -p 8000:80 --name httpbin kennethreitz/httpbin@sha256:599fe5e5073102dbb0ee3dbb65f049dab44fa9fc251f6835c9990f8fb196a72b --platform linux/amd64
 ```
 {{% /tab %}}
 {{< /tabs >}}

@@ -101,7 +101,7 @@ spec:
       serviceAccountName: httpbin
       containers:
       - name: httpbin
-        image: docker.io/mccutchen/go-httpbin:v2.17.0
+        image: docker.io/mccutchen/go-httpbin@sha256:5104f043c6c828e3bcad6ef30a272a62303a7e7b87ef79b338feb622b89e4785
         ports:
         - containerPort: 8080
 ---
