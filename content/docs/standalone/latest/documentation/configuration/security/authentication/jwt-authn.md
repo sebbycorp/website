@@ -15,7 +15,7 @@ Attaches to: {{< badge content="Listener" path="/documentation/configuration/lis
 JWT authentication requires a few parameters:
 
 * The **issuer** verifies that tokens come from the specified issuer (`iss`). Agentgateway rejects a token from another issuer, and it also rejects a token that has no `iss` claim.
-* The **audiences** lists allowed audience values (`aud`). The token's `aud` claim must contain at least one of these values. Omit the field to accept any audience. An empty list also accepts any audience, and a non-empty list rejects a token that has no `aud` claim. An Entra v2 access token carries the API application id in `aud`. The Application ID URI is the scope resource (`api://<client-id>/.default`), not that audience.
+* The **audiences** lists allowed audience values (`aud`). The token's `aud` claim must contain at least one of these values. Omit the field to accept any audience. An empty list also accepts any audience, and a non-empty list rejects a token that has no `aud` claim. An Entra v2 access token carries the API application id in `aud`, and the scope is `api://<client-id>/.default`. The Application ID URI is `api://<client-id>`.
 * The **jwks** defines the list of public keys to verify against. Set `jwks.file` for a local file or `jwks.url` to fetch the keys from a URL.
 
 When a `jwtAuth` policy lists more than one entry under `providers`, agentgateway tries each provider whose `issuer` matches the token's `iss` claim and whose JWKS contains the token's `kid`, in the listed order. The first provider that validates the signature and claims accepts the token. As a result, multiple issuers can publish the same `kid` value, and several providers can share one issuer, such as providers with different `audiences`.
