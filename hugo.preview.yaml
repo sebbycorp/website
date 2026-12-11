@@ -3,6 +3,6 @@
 # page. The preview serves HTML. Search uses the per-version JSON index,
 # which this build still emits for latest and main.
 outputs:
-  home: [HTML, RSS]
+  home: [HTML, RSS, llms]
   page: [HTML]
   section: [HTML]

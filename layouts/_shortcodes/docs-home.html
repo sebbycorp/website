@@ -21,6 +21,39 @@
     </div>
   </section>
 
+  <section class="agw-land-block" id="config-builder">
+    <h2>Build a config</h2>
+    <p class="agw-land-aside agw-builder-lead">Fields are the ones in the v1.8.1 guides. Standalone writes <code>config.yaml</code>. Kubernetes writes an AgentgatewayBackend, an HTTPRoute, and a policy when you turn auth on.</p>
+    <div class="agw-builder">
+      <label>Deployment
+        <select data-build="deploy">
+          <option value="standalone">Standalone</option>
+          <option value="kubernetes">Kubernetes</option>
+        </select>
+      </label>
+      <label>Workload
+        <select data-build="workload">
+          <option value="llm">LLM (OpenAI)</option>
+          <option value="mcp">MCP Server</option>
+          <option value="a2a">A2A Agent</option>
+        </select>
+      </label>
+      <label>Auth
+        <select data-build="auth">
+          <option value="none">None</option>
+          <option value="jwt">JWT</option>
+          <option value="entra">Microsoft Entra ID</option>
+          <option value="apikey">API Key</option>
+        </select>
+      </label>
+    </div>
+    <div class="agw-install-bar agw-builder-out">
+      <pre><code id="agw-builder-yaml"></code></pre>
+      <button type="button" class="agw-install-copy" id="agw-builder-copy">Copy</button>
+    </div>
+    <p class="agw-install-note"><a id="agw-builder-guide" href="{{ relURL "docs/start/latest/llm/" }}">Open the guide</a></p>
+  </section>
+
   <section class="agw-land-block">
     <h2>Choose your path</h2>
     <div class="agw-paths">
