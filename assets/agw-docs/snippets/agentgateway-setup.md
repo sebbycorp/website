@@ -63,7 +63,7 @@
    ```
    {{% /tab %}}
    {{% tab name="Port-forward for local testing" %}}
-   For local testing, port-forward to the agentgateway proxy. Use this option if your cluster does not assign an external IP to `LoadBalancer` services, such as a default Kind cluster.
+   For local testing, port-forward to the agentgateway proxy. Use this option if your cluster does not assign an external IP to `LoadBalancer` services, such as a default Kind cluster or a bare-metal cluster without a load balancer provider such as MetalLB.
    ```sh
    kubectl port-forward deployment/agentgateway-proxy -n {{< reuse "agw-docs/snippets/namespace.md" >}} 8080:80
    ```
