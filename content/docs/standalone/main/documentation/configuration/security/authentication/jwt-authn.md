@@ -140,6 +140,8 @@ routes:
 {{% /tab %}}
 {{< /tabs >}}
 
+In the routing examples, a `backends.host` of `localhost` is the gateway process. The [Docker installation]({{< link-hextra path="/documentation/setup/install/docker/" >}}) publishes a host port and does not set `--network host`. From the default bridge network, `localhost` is the container. Put the backend on a shared Docker network and set `host` to that service name, or start the gateway with `--network host` on Linux.
+
 It is common to pair `jwtAuth` with `authorization`, using the `claims` from the verified JWT.
 For example:
 
