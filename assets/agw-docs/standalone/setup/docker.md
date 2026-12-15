@@ -42,7 +42,7 @@ ui:
 {{% /tab %}}
 {{% tab name="Mount a configuration file" %}}
 
-Mount your configuration file and pass the file with `-f`. Include the database and UI settings, because supplied files receive no generated defaults.
+Mount your configuration file and pass the file with `-f`. Agentgateway adds no generated defaults to a file that you supply. A file with only `gateways` and `routes`, such as the one in the [non-agentic HTTP quickstart]({{< link-hextra path="/documentation/quickstart/non-agentic-http/" >}}), runs without the database and UI settings. Add them to open the UI from your host and to use features that need a database, such as LLM analytics and logs.
 
 1. Create a configuration file with the database and UI settings shown in this example.
 
@@ -77,6 +77,10 @@ Mount your configuration file and pass the file with `-f`. Include the database 
      {{< reuse "agw-docs/standalone/image-ref.md" >}}:{{< reuse "agw-docs/versions/image-tag.md" >}} \
      -f /config.yaml
    ```
+
+   {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
+   Agentgateway also saves a generated MCP session key in the configuration file at startup. If you mount the file read-only (`:ro`), the container logs `failed to write generated session key` and runs with unencrypted MCP session IDs. The gateway still routes traffic. To use a read-only mount, pass your own key with `-e SESSION_KEY="$(openssl rand -hex 32)"` on the `docker run` command. For more information, see [Session key]({{< link-hextra path="/integrations/mcp/servers/http/#session-key" >}}).
+   {{< /version >}}
 
 For details about saving UI changes, see [Configuration storage]({{< link-hextra path="/documentation/setup/storage/" >}}).
 
