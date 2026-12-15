@@ -31,6 +31,8 @@ Install the sample httpbin app.
    kubectl apply -f https://raw.githubusercontent.com/kgateway-dev/kgateway/refs/heads/main/examples/httpbin.yaml
    ```
 
+   The sample manifest does not set a restricted `securityContext`, so `kubectl` might print PodSecurity warnings. The app still runs unless the namespace enforces the `restricted` Pod Security Standard.
+
 2. Verify that the httpbin app is up and running.
 
    ```sh
@@ -39,7 +41,7 @@ Install the sample httpbin app.
 
 ### Step 2: Create a route to the httpbin app
 
-Create an HTTPRoute resource that routes requests to the httpbin app through the Gateway that you created before you began.
+Create an HTTPRoute resource that routes requests to the httpbin app through the `agentgateway-proxy` Gateway that you created in [Set up an agentgateway proxy]({{< link-hextra path="/documentation/setup/gateway/" >}}).
 
 ```sh
 kubectl apply -f- <<EOF
@@ -74,6 +76,8 @@ Send a request to the httpbin app through the agentgateway proxy.
    echo $INGRESS_GW_ADDRESS
    ```
 
+   If the address is empty or stays `<pending>`, your cluster does not assign external IPs to `LoadBalancer` services. This is the case on bare-metal clusters without a load balancer provider such as MetalLB. Use the **Port-forward for local testing** option instead.
+
 2. Send a request to the httpbin app and verify that you get back a 200 HTTP response code. Note that it might take a few seconds for the load balancer service to become fully ready and accept traffic.
 
    ```sh
@@ -87,7 +91,6 @@ Send a request to the httpbin app through the agentgateway proxy.
    access-control-allow-credentials: true
    access-control-allow-origin: *
    content-type: application/json; encoding=utf-8
-   content-length: 330
    ```
    ```json
    {
@@ -106,7 +109,7 @@ Send a request to the httpbin app through the agentgateway proxy.
    ```
 {{% /tab %}}
 {{% tab name="Port-forward for local testing" %}}
-1. Port-forward the gateway proxy `http` pod on port 8080.
+1. Port-forward the `http` listener of the `agentgateway-proxy` deployment on port 8080.
 
    ```sh
    kubectl port-forward deployment/agentgateway-proxy -n {{< reuse "agw-docs/snippets/namespace.md" >}} 8080:80
@@ -125,7 +128,6 @@ Send a request to the httpbin app through the agentgateway proxy.
    access-control-allow-credentials: true
    access-control-allow-origin: *
    content-type: application/json; encoding=utf-8
-   content-length: 330
    ```
    
    ```json
@@ -172,20 +174,20 @@ Now that you have {{< reuse "/agw-docs/snippets/kgateway.md" >}} set up and runn
 {{< reuse "agw-docs/snippets/cleanup.md" >}}
 
 
-1. Delete the httpbin app.
-
-   ```sh
-   kubectl delete -f https://raw.githubusercontent.com/kgateway-dev/kgateway/refs/heads/{{< reuse "agw-docs/versions/github-branch.md" >}}/examples/httpbin.yaml
-   ```
-
-2. Delete the HTTPRoute.
+1. Delete the HTTPRoute.
 
    ```sh
    kubectl delete httproute httpbin -n httpbin
    ```
 
+2. Delete the httpbin app. This also deletes the `httpbin` namespace.
+
+   ```sh
+   kubectl delete -f https://raw.githubusercontent.com/kgateway-dev/kgateway/refs/heads/{{< reuse "agw-docs/versions/github-branch.md" >}}/examples/httpbin.yaml
+   ```
+
 3. Delete the Gateway.
 
    ```sh
-   kubectl delete gateway http -n {{< reuse "agw-docs/snippets/namespace.md" >}}
+   kubectl delete gateway agentgateway-proxy -n {{< reuse "agw-docs/snippets/namespace.md" >}}
    ```
