@@ -3,8 +3,6 @@ title: MCP authentication
 linkTitle: MCP authentication
 description: Authenticate MCP clients on Kubernetes or standalone.
 test: skip
-aliases:
-  - /docs/start/main/mcp-auth/
 prev: false
 next: false
 ---

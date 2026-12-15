@@ -3,8 +3,6 @@ title: MCP multiplexing
 linkTitle: MCP multiplexing
 description: Federate tools from several MCP servers on Kubernetes or standalone.
 test: skip
-aliases:
-  - /docs/start/main/mcp-multiplex/
 prev: false
 next: false
 ---

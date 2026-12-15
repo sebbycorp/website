@@ -3,8 +3,6 @@ title: Get started
 linkTitle: Get started
 description: Install the agentgateway control plane on Kubernetes, or run the standalone binary.
 test: skip
-aliases:
-  - /docs/start/main/install/
 prev: false
 next: false
 ---

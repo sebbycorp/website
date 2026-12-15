@@ -3,8 +3,6 @@ title: CORS
 linkTitle: CORS
 description: Allow browser calls from another origin on Kubernetes or standalone.
 test: skip
-aliases:
-  - /docs/start/main/cors/
 prev: false
 next: false
 ---

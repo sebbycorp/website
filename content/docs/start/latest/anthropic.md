@@ -3,8 +3,6 @@ title: Anthropic
 linkTitle: Anthropic
 description: Configure Anthropic Claude for agentgateway on Kubernetes or standalone.
 test: skip
-aliases:
-  - /docs/start/main/anthropic/
 prev: false
 next: false
 ---

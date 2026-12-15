@@ -1,0 +1,23 @@
+---
+title: JWT authentication
+linkTitle: JWT authentication
+description: Verify JWTs on Kubernetes or standalone.
+test: skip
+prev: false
+next: false
+---
+
+{{< tutorial-banner title="JWT authentication" text="Check incoming JWTs. The Kubernetes tab is the ext-auth setup. The Standalone tab is the configuration-file policy." cta="Read the guide" anchor="guide" art="logo" >}}
+
+<div id="guide"></div>
+
+The Kubernetes tab is the [Kubernetes JWT setup](/docs/kubernetes/main/documentation/security/extauth/jwt/setup/). The Standalone tab is the [standalone JWT authentication](/docs/standalone/main/documentation/configuration/security/authentication/jwt-authn/).
+
+{{< tabs >}}
+{{% tab name="Kubernetes" %}}
+{{< mode-body file="content/docs/kubernetes/main/documentation/security/extauth/jwt/setup.md" section="kubernetes" version="main" >}}
+{{% /tab %}}
+{{% tab name="Standalone" %}}
+{{< mode-body file="content/docs/standalone/main/documentation/configuration/security/authentication/jwt-authn.md" section="standalone" version="main" >}}
+{{% /tab %}}
+{{< /tabs >}}

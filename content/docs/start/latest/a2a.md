@@ -3,8 +3,6 @@ title: A2A
 linkTitle: A2A
 description: Route to agent-to-agent servers on Kubernetes or standalone.
 test: skip
-aliases:
-  - /docs/start/main/a2a/
 prev: false
 next: false
 ---

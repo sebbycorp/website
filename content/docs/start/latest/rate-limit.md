@@ -3,8 +3,6 @@ title: Rate limiting
 linkTitle: Rate limiting
 description: Limit requests on Kubernetes or standalone.
 test: skip
-aliases:
-  - /docs/start/main/rate-limit/
 prev: false
 next: false
 ---

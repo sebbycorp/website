@@ -3,8 +3,6 @@ title: Tracing
 linkTitle: Tracing
 description: Export traces from agentgateway on Kubernetes or standalone.
 test: skip
-aliases:
-  - /docs/start/main/tracing/
 prev: false
 next: false
 ---

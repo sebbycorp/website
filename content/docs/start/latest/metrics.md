@@ -3,8 +3,6 @@ title: Metrics
 linkTitle: Metrics
 description: Read agentgateway metrics on Kubernetes or standalone.
 test: skip
-aliases:
-  - /docs/start/main/metrics/
 prev: false
 next: false
 ---

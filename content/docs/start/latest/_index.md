@@ -3,8 +3,6 @@ title: Guides
 linkTitle: Latest
 description: Install agentgateway, call a model, connect MCP and A2A, and turn on auth, limits, and telemetry. Kubernetes and standalone share each guide.
 test: skip
-aliases:
-  - /docs/start/main/
 disableCards: true
 prev: false
 next: false

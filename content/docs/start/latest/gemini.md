@@ -3,8 +3,6 @@ title: Gemini
 linkTitle: Gemini
 description: Configure Gemini for agentgateway on Kubernetes or standalone.
 test: skip
-aliases:
-  - /docs/start/main/gemini/
 prev: false
 next: false
 ---

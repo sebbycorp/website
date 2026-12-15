@@ -3,8 +3,6 @@ title: Helm
 linkTitle: Helm
 description: Install agentgateway with Helm on Kubernetes, or with the standalone Helm chart.
 test: skip
-aliases:
-  - /docs/start/main/helm/
 prev: false
 next: false
 ---

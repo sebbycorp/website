@@ -3,8 +3,6 @@ title: JWT authentication
 linkTitle: JWT authentication
 description: Verify JWTs on Kubernetes or standalone.
 test: skip
-aliases:
-  - /docs/start/main/jwt/
 prev: false
 next: false
 ---

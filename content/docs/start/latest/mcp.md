@@ -3,8 +3,6 @@ title: MCP
 linkTitle: MCP
 description: Connect an MCP server through agentgateway on Kubernetes or standalone.
 test: skip
-aliases:
-  - /docs/start/main/mcp/
 prev: false
 next: false
 ---

@@ -3,8 +3,6 @@ title: OpenAI
 linkTitle: OpenAI
 description: Configure OpenAI for agentgateway on Kubernetes or standalone.
 test: skip
-aliases:
-  - /docs/start/main/llm/
 prev: false
 next: false
 ---

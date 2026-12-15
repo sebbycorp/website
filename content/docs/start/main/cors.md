@@ -1,0 +1,23 @@
+---
+title: CORS
+linkTitle: CORS
+description: Allow browser calls from another origin on Kubernetes or standalone.
+test: skip
+prev: false
+next: false
+---
+
+{{< tutorial-banner title="CORS" text="Tell browsers which origins may call the proxy. Each tab is that deployment's CORS guide." cta="Read the guide" anchor="guide" art="logo" >}}
+
+<div id="guide"></div>
+
+The Kubernetes tab is the [Kubernetes CORS](/docs/kubernetes/main/documentation/security/cors/). The Standalone tab is the [standalone CORS](/docs/standalone/main/documentation/configuration/security/cors/).
+
+{{< tabs >}}
+{{% tab name="Kubernetes" %}}
+{{< mode-body file="content/docs/kubernetes/main/documentation/security/cors.md" section="kubernetes" version="main" >}}
+{{% /tab %}}
+{{% tab name="Standalone" %}}
+{{< mode-body file="content/docs/standalone/main/documentation/configuration/security/cors.md" section="standalone" version="main" >}}
+{{% /tab %}}
+{{< /tabs >}}
