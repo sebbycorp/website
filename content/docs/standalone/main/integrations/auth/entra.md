@@ -66,7 +66,7 @@ Register an application in Microsoft Entra ID and collect the values that agentg
    | Variable | Where to find it |
    | -------- | ---------------- |
    | `ENTRA_TENANT_ID` | **Overview** > **Directory (tenant) ID**. Agentgateway derives the Entra endpoints from this value. |
-   | `ENTRA_CLIENT_ID` | **Overview** > **Application (client) ID**. Tokens issued for this app carry the ID as the audience (`aud`) claim, in the `api://<client-id>` or bare `<client-id>` format. |
+   | `ENTRA_CLIENT_ID` | **Overview** > **Application (client) ID**. A v2 access token carries this id in `aud`. A v1 access token carries `api://<client-id>`. |
    | `ENTRA_CLIENT_SECRET` | **Certificates & secrets** > **Client secrets** > **New client secret**. Save the secret **Value**, not the Secret ID; you cannot retrieve it later. The client credentials request in [Step 4](#token) needs it, and confidential app registrations also need it in the config. See [Public vs. confidential clients](#client-secret). |
    | `ENTRA_ISSUER` | The v2 issuer form. The v1 form `https://sts.windows.net/<tenant-id>/` is also supported; use it when the app registration mints v1 access tokens. |
    | `ENTRA_TOKEN_ENDPOINT` | Derived from the tenant ID. Used to request a token by hand in [Step 4](#token). |
@@ -113,7 +113,7 @@ Register an application in Microsoft Entra ID and collect the values that agentg
    | Setting | Description |
    | ------- | ----------- |
    | `issuer` | The v2 issuer for your tenant. This value must match the `iss` claim in the token. Use the v1 form `https://sts.windows.net/<tenant-id>/` when your app registration mints v1 access tokens. |
-   | `audiences` | Both the `api://<client-id>` and bare `<client-id>` formats, so that the `aud` claim matches whether Entra mints a v1 or a v2 token. |
+   | `audiences` | `api://<client-id>` for a v1 access token, and the bare `<client-id>` for a v2 access token. |
    | `provider.entra` | Enables the Entra-specific behavior described in [Why the Entra provider is needed](#why). Takes no fields. |
    | `clientId` | Your app registration's Application (client) ID. Entra has no Dynamic Client Registration, so agentgateway answers registration requests with this ID. |
    | `clientSecret` | Required only for confidential (Web platform) app registrations. See [Public vs. confidential clients](#client-secret). |
