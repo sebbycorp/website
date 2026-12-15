@@ -229,7 +229,7 @@ routes:
 
 ## Fetch the keys from a URL {#jwks-url}
 
-To use the key set that your identity provider publishes, set `jwks.url` instead of `jwks.file`.
+To use the key set that your identity provider publishes, set `jwks.url` instead of `jwks.file`. Copy `jwks_uri` from `{issuer}/.well-known/openid-configuration`. For Entra, that value is `https://login.microsoftonline.com/<tenant>/discovery/v2.0/keys`. The URL `https://login.microsoftonline.com/<tenant>/v2.0/.well-known/jwks.json` returns HTTP 404.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -251,7 +251,8 @@ Review the following behavior of a JWKS URL.
 
 * Agentgateway fetches the key set when the configuration loads. The request uses the URL as written, including the path and query string.
 * Agentgateway fetches the key set again on a schedule. By default, the key set is refreshed every 15 minutes. A `Cache-Control: max-age` or `Expires` header in the JWKS response sets a different interval, with a minimum of 1 minute. If a refresh fails, agentgateway keeps the current keys and tries again after 15 seconds.
-* If the URL cannot be fetched at startup, agentgateway does not start and logs `failed to load JWKS: fetch <url>`.
+* If the response is not a JWKS document, agentgateway exits at startup and logs `failed to load JWKS: EOF while parsing a value at line 1 column 0`.
+* If the connection fails at startup, agentgateway does not start and logs `failed to load JWKS: fetch <url>`.
 * A configuration reload that adds or changes a `jwks.url` value is rejected when the new URL cannot be fetched. The previous configuration keeps serving requests.
 
 ## Read the token from another location {#location}
