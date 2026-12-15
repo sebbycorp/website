@@ -247,11 +247,11 @@ params:
     - version: "1.9.x"
       dropdown: "main"
       linkVersion: "main"
-      sections: ["kubernetes", "standalone"]
+      sections: ["kubernetes", "standalone", "start"]
     - version: "1.8.x"
       dropdown: "1.8 (latest)"
       linkVersion: "latest"
-      sections: ["kubernetes", "standalone"]
+      sections: ["kubernetes", "standalone", "start"]
 
   # "Previous releases" entry at the bottom of the version dropdown. Versions
   # that are no longer in the list above are archived as PDFs in the docs-pdfs
@@ -273,6 +273,7 @@ params:
   sections:
     kubernetes: {}
     standalone: {}
+    start: {}
 
   gtmContainerID: "GTM-MDMTFJQC"
   # Cloudflare Turnstile site key for the docs assistant widget

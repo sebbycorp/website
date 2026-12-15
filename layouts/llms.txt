@@ -1,0 +1,46 @@
+{{- /*
+  One curated index for agents. Absolute URLs follow this build's baseURL,
+  so the GitHub Pages preview points at itself. This file does not publish
+  a Markdown copy of every page.
+*/ -}}
+{{- $base := strings.TrimSuffix "/" site.BaseURL -}}
+{{- $u := printf "%s/docs/start/latest/" $base -}}
+# agentgateway
+
+> agentgateway is an open source proxy for HTTP, LLM, MCP, and A2A traffic. Run it on Kubernetes or as a single process. The guides cover both.
+
+## Overview
+
+- [Documentation]({{ $base }}/docs/): What agentgateway is, how to install it, and where to start.
+- [Guides]({{ $u }}): The shared Kubernetes and standalone guides.
+
+## Guides
+
+- [Get started]({{ $u }}install/): Install the control plane on Kubernetes, or run the standalone binary.
+- [Helm]({{ $u }}helm/): Install the control-plane chart, or the standalone chart.
+- [OpenAI]({{ $u }}llm/): Send chat requests through the proxy.
+- [Anthropic]({{ $u }}anthropic/): Call Claude through the proxy.
+- [Gemini]({{ $u }}gemini/): Call Gemini through the proxy.
+- [MCP]({{ $u }}mcp/): Connect one MCP server.
+- [MCP authentication]({{ $u }}mcp-auth/): Require OAuth on an MCP server.
+- [MCP multiplexing]({{ $u }}mcp-multiplex/): Federate several MCP servers.
+- [A2A]({{ $u }}a2a/): Route to an agent-to-agent server.
+- [JWT]({{ $u }}jwt/): Validate JWTs on incoming requests.
+- [Rate limiting]({{ $u }}rate-limit/): Cap how fast clients can call.
+- [CORS]({{ $u }}cors/): Allow a browser on another origin.
+- [Metrics]({{ $u }}metrics/): Scrape the Prometheus endpoint.
+- [Tracing]({{ $u }}tracing/): Export OTLP traces.
+
+## Kubernetes
+
+- [Kubernetes documentation]({{ $base }}/docs/kubernetes/latest/): Control plane and Gateway API.
+- [Integrations]({{ $base }}/docs/kubernetes/latest/integrations/): Providers, meshes, and clients.
+- [Reference]({{ $base }}/docs/kubernetes/latest/reference/): API and CLI reference.
+- [Release notes]({{ $base }}/docs/kubernetes/latest/release-notes/): What changed in this version.
+
+## Standalone
+
+- [Standalone documentation]({{ $base }}/docs/standalone/latest/): Binary, container, and config file.
+- [Integrations]({{ $base }}/docs/standalone/latest/integrations/): Providers and clients for the standalone proxy.
+- [Reference]({{ $base }}/docs/standalone/latest/reference/): Configuration schema and CEL reference.
+- [Release notes]({{ $base }}/docs/standalone/latest/release-notes/): What changed in this version.
