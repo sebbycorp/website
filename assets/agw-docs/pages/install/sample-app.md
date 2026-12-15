@@ -172,20 +172,20 @@ Now that you have {{< reuse "/agw-docs/snippets/kgateway.md" >}} set up and runn
 {{< reuse "agw-docs/snippets/cleanup.md" >}}
 
 
-1. Delete the httpbin app.
-
-   ```sh
-   kubectl delete -f https://raw.githubusercontent.com/kgateway-dev/kgateway/refs/heads/{{< reuse "agw-docs/versions/github-branch.md" >}}/examples/httpbin.yaml
-   ```
-
-2. Delete the HTTPRoute.
+1. Delete HTTPRoute `httpbin` while the `httpbin` namespace still exists. This page creates that route, and its parent is Gateway `agentgateway-proxy`.
 
    ```sh
    kubectl delete httproute httpbin -n httpbin
    ```
 
-3. Delete the Gateway.
+2. Delete the httpbin app. The manifest includes Namespace `httpbin`, so this step removes that namespace and the workloads in it.
 
    ```sh
-   kubectl delete gateway http -n {{< reuse "agw-docs/snippets/namespace.md" >}}
+   kubectl delete -f https://raw.githubusercontent.com/kgateway-dev/kgateway/refs/heads/{{< reuse "agw-docs/versions/github-branch.md" >}}/examples/httpbin.yaml
+   ```
+
+3. Delete Gateway `agentgateway-proxy`. That is the Gateway the route attached to.
+
+   ```sh
+   kubectl delete gateway agentgateway-proxy -n {{< reuse "agw-docs/snippets/namespace.md" >}}
    ```
