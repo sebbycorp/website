@@ -1,0 +1,123 @@
+# Docs factory: run the Kubernetes golden-path pages on kind, as a reader would (Phase 1).
+#   k8s-helm        Helm install page on a fresh kind cluster.
+#   k8s-quickstart  Quickstart install page (it creates its own kind cluster), then the
+#                   non-agentic HTTP quickstart. Asserts Gateway Programmed + HTTP 200.
+# Steps are extracted from the markdown by run_page.py; see golden-paths.yaml for tab
+# choices and the few documented substitutions (port-forwards run in the background).
+name: factory-kind
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'content/docs/kubernetes/**'
+      - 'assets/agw-docs/**'
+      - 'factory/**'
+      - 'scripts/**'
+      - '.github/workflows/factory-kind.yml'
+      - '.github/actions/factory-setup/**'
+  workflow_dispatch:
+    inputs:
+      docs_ref:
+        description: agentgateway/website ref (only used when run from agw-docs-factory)
+        default: main
+  schedule:
+    - cron: '37 7 * * *'   # nightly, 02:37 Toronto (EST)
+
+permissions:
+  contents: read
+
+concurrency:
+  group: factory-kind-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOCS_TESTS_REPO: sebbycorp/docs-tests
+  DOCS_TESTS_REF: cffb38d5d0de6001fb3ce0a72b6af7e65125681b
+  KIND_VERSION: v0.29.0
+
+jobs:
+  run:
+    name: ${{ matrix.path }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        path: [k8s-helm, k8s-quickstart]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: self
+      - uses: ./self/.github/actions/factory-setup
+        with:
+          docs_ref: ${{ inputs.docs_ref || 'main' }}
+
+      - name: Install kind
+        run: |
+          if ! command -v kind >/dev/null; then
+            curl -sSfLo /usr/local/bin/kind "https://kind.sigs.k8s.io/dl/${KIND_VERSION}/kind-linux-amd64" || \
+              { sudo curl -sSfLo /usr/local/bin/kind "https://kind.sigs.k8s.io/dl/${KIND_VERSION}/kind-linux-amd64"; }
+            sudo chmod +x /usr/local/bin/kind
+          fi
+          kind version; kubectl version --client; helm version --short
+
+      # The Helm page assumes a cluster exists ("Create or use an existing Kubernetes cluster").
+      # The quickstart page creates its own with `kind create cluster`, so it is not pre-created there.
+      - name: Prerequisite cluster (Helm page only)
+        if: matrix.path == 'k8s-helm'
+        run: kind create cluster --wait 120s
+
+      - name: Run the page steps
+        run: |
+          python "$FACTORY_SCRIPTS/run_page.py" --config "$FACTORY_SCRIPTS/golden-paths.yaml" \
+            --path "${{ matrix.path }}" --docs-root "$DOCS_ROOT" --docs-tests-root "$DOCS_TESTS_ROOT" \
+            --workdir "$RUNNER_TEMP/run" --report "$RUNNER_TEMP/report-main.json"
+
+      - name: Assert the control plane is up (Helm page)
+        if: matrix.path == 'k8s-helm'
+        run: |
+          set -euo pipefail
+          kubectl -n agentgateway-system rollout status deploy/agentgateway --timeout=180s
+          kubectl wait --for=condition=Accepted gatewayclass/agentgateway --timeout=120s
+          echo "- GatewayClass agentgateway Accepted; control plane rolled out" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Assert Gateway Programmed and HTTP 200 through the proxy (quickstart)
+        if: matrix.path == 'k8s-quickstart'
+        run: |
+          set -euo pipefail
+          kubectl wait --for=condition=Programmed gateway/agentgateway-proxy -n agentgateway-system --timeout=180s
+          kubectl -n agentgateway-system rollout status deploy/agentgateway-proxy --timeout=180s
+          kubectl port-forward deployment/agentgateway-proxy -n agentgateway-system 18080:80 >/tmp/pf-assert.log 2>&1 &
+          code=000
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /tmp/body.json -w '%{http_code}' localhost:18080/headers -H 'host: www.example.com' || true)
+            [ "$code" = "200" ] && break; sleep 2
+          done
+          cat /tmp/body.json || true
+          echo "- Gateway agentgateway-proxy Programmed; curl via port-forward returned HTTP $code" >> "$GITHUB_STEP_SUMMARY"
+          test "$code" = "200"
+
+      - name: Run the page cleanup steps
+        if: success()
+        run: |
+          python "$FACTORY_SCRIPTS/run_page.py" --config "$FACTORY_SCRIPTS/golden-paths.yaml" \
+            --path "${{ matrix.path }}" --phase cleanup --docs-root "$DOCS_ROOT" --docs-tests-root "$DOCS_TESTS_ROOT" \
+            --workdir "$RUNNER_TEMP/run" --report "$RUNNER_TEMP/report-cleanup.json"
+
+      - name: Diagnostics
+        if: failure()
+        run: |
+          kubectl get pods,svc,gateway,httproute -A || true
+          kubectl -n agentgateway-system logs deploy/agentgateway --tail=100 || true
+          kubectl -n agentgateway-system logs deploy/agentgateway-proxy --tail=100 || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: factory-kind-${{ matrix.path }}
+          path: |
+            ${{ runner.temp }}/report-*.json
+            ${{ runner.temp }}/run/steps/
+            ${{ runner.temp }}/run/bg-*.log
+          if-no-files-found: ignore

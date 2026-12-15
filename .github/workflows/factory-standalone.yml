@@ -1,0 +1,100 @@
+# Docs factory: run the standalone golden-path pages with Docker (Phase 1).
+#   standalone-image        Non-agentic HTTP quickstart, with agentgateway from the official
+#                           image cr.agentgateway.dev/agentgateway:v1.8.1 on the host network.
+#   standalone-binary       The same quickstart exactly as written (binary install script).
+#   standalone-docker-page  Docker install page, "Mount a directory" path; UI answers on :4000.
+name: factory-standalone
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'content/docs/standalone/**'
+      - 'assets/agw-docs/**'
+      - 'factory/**'
+      - 'scripts/**'
+      - '.github/workflows/factory-standalone.yml'
+      - '.github/actions/factory-setup/**'
+  workflow_dispatch:
+    inputs:
+      docs_ref:
+        description: agentgateway/website ref (only used when run from agw-docs-factory)
+        default: main
+  schedule:
+    - cron: '57 7 * * *'   # nightly, 02:57 Toronto (EST)
+
+permissions:
+  contents: read
+
+concurrency:
+  group: factory-standalone-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOCS_TESTS_REPO: sebbycorp/docs-tests
+  DOCS_TESTS_REF: cffb38d5d0de6001fb3ce0a72b6af7e65125681b
+
+jobs:
+  run:
+    name: ${{ matrix.path }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - path: standalone-image
+            url: http://localhost:3000/headers
+          - path: standalone-binary
+            url: http://localhost:3000/headers
+          - path: standalone-docker-page
+            url: http://localhost:4000/ui/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: self
+      - uses: ./self/.github/actions/factory-setup
+        with:
+          docs_ref: ${{ inputs.docs_ref || 'main' }}
+
+      - name: Run the page steps
+        run: |
+          python "$FACTORY_SCRIPTS/run_page.py" --config "$FACTORY_SCRIPTS/golden-paths.yaml" \
+            --path "${{ matrix.path }}" --docs-root "$DOCS_ROOT" --docs-tests-root "$DOCS_TESTS_ROOT" \
+            --workdir "$RUNNER_TEMP/run" --report "$RUNNER_TEMP/report-main.json"
+
+      - name: Assert HTTP 200 from ${{ matrix.url }}
+        run: |
+          set -euo pipefail
+          code=000
+          for i in $(seq 1 15); do
+            code=$(curl -s -L -o /tmp/body -w '%{http_code}' "${{ matrix.url }}" || true)
+            [ "$code" = "200" ] && break; sleep 2
+          done
+          head -c 600 /tmp/body || true; echo
+          echo "- ${{ matrix.url }} returned HTTP $code" >> "$GITHUB_STEP_SUMMARY"
+          test "$code" = "200"
+
+      - name: Run the page cleanup steps
+        if: success()
+        run: |
+          python "$FACTORY_SCRIPTS/run_page.py" --config "$FACTORY_SCRIPTS/golden-paths.yaml" \
+            --path "${{ matrix.path }}" --phase cleanup --docs-root "$DOCS_ROOT" --docs-tests-root "$DOCS_TESTS_ROOT" \
+            --workdir "$RUNNER_TEMP/run" --report "$RUNNER_TEMP/report-cleanup.json"
+
+      - name: Diagnostics
+        if: failure()
+        run: |
+          docker ps -a || true
+          docker logs agentgateway 2>&1 | tail -50 || true
+          cat "$RUNNER_TEMP"/run/bg-*.log 2>/dev/null | tail -50 || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: factory-standalone-${{ matrix.path }}
+          path: |
+            ${{ runner.temp }}/report-*.json
+            ${{ runner.temp }}/run/steps/
+            ${{ runner.temp }}/run/bg-*.log
+          if-no-files-found: ignore

@@ -1,0 +1,48 @@
+name: factory-setup
+description: >-
+  Shared setup for the docs factory workflows. Finds the docs tree (this repo when it
+  is the website fork, otherwise a public checkout of agentgateway/website), checks out
+  the pinned docs-tests expander, and installs the Python deps. No secrets.
+inputs:
+  docs_ref:
+    description: agentgateway/website ref to test when running from agw-docs-factory
+    default: main
+runs:
+  using: composite
+  steps:
+    - name: Check out upstream docs (only when this repo is not a website checkout)
+      if: ${{ hashFiles('self/hugo.yaml') == '' }}
+      uses: actions/checkout@v4
+      with:
+        repository: agentgateway/website
+        ref: ${{ inputs.docs_ref }}
+        path: website
+        sparse-checkout: |
+          content/docs
+          assets/agw-docs
+    - name: Check out docs-tests (public, pinned) for reuse-shortcode expansion
+      uses: actions/checkout@v4
+      with:
+        repository: ${{ env.DOCS_TESTS_REPO }}
+        ref: ${{ env.DOCS_TESTS_REF }}
+        path: docs-tests
+    - name: Locate docs and factory scripts
+      shell: bash
+      run: |
+        if [ -f self/hugo.yaml ]; then
+          echo "DOCS_ROOT=$PWD/self" >> "$GITHUB_ENV"
+          echo "FACTORY_SCRIPTS=$PWD/self/factory/scripts" >> "$GITHUB_ENV"
+          echo "Testing docs from this repo ($GITHUB_REPOSITORY@$GITHUB_SHA)" >> "$GITHUB_STEP_SUMMARY"
+        else
+          echo "DOCS_ROOT=$PWD/website" >> "$GITHUB_ENV"
+          echo "FACTORY_SCRIPTS=$PWD/self/scripts" >> "$GITHUB_ENV"
+          echo "Testing docs from agentgateway/website@$(git -C website rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        echo "DOCS_TESTS_ROOT=$PWD/docs-tests" >> "$GITHUB_ENV"
+        echo "" >> "$GITHUB_STEP_SUMMARY"
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Python deps
+      shell: bash
+      run: python -m pip install --quiet pyyaml jsonschema
