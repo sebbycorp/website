@@ -9,8 +9,8 @@ description: Use agentgateway as a standalone binary.
 outputs: ["html", "rss", "markdown", "llms", "book"]
 ---
 
-Welcome to the documentation for using the standalone binary of the agentgateway open source project! 
+Welcome to the documentation for using the standalone binary of the agentgateway open source project!
 
-<br />
+{{< reuse "agw-docs/standalone/landing-try-it.md" >}}
 
 {{< reuse "agw-docs/pages/landing.md" >}}
