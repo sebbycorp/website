@@ -4,9 +4,6 @@ weight: 12
 description: Take the gateway's TLS identity from a local SPIFFE Workload API, such as a SPIRE agent.
 ---
 
-> [!NOTE]
-> Draft: written and tested by the docs factory, pending review.
-
 Attaches to: {{< badge content="Gateway" path="/documentation/configuration/gateways/">}} {{< badge content="Backend" path="/documentation/configuration/backends/">}}
 
 `config.spiffe.endpoint` is the address of a SPIFFE Workload API socket. With that set, a listener can set `tls.spiffe: {}` and present the workload's X.509-SVID instead of a certificate file. A backend can set `backendTLS.spiffe: {}` and verify the upstream's SPIFFE ID with `subjectAltNames`. The SVID rotates while agentgateway is running. The process does not restart for the new certificate.
