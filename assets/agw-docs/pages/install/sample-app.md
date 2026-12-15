@@ -28,7 +28,79 @@ Install the sample httpbin app.
 
 1. Install the httpbin app.
    ```sh
-   kubectl apply -f https://raw.githubusercontent.com/kgateway-dev/kgateway/refs/heads/main/examples/httpbin.yaml
+   kubectl apply -f- <<EOF
+   apiVersion: v1
+   kind: Namespace
+   metadata:
+     name: httpbin
+   ---
+   apiVersion: v1
+   kind: ServiceAccount
+   metadata:
+     name: httpbin
+     namespace: httpbin
+   ---
+   apiVersion: v1
+   kind: Service
+   metadata:
+     name: httpbin
+     namespace: httpbin
+     labels:
+       app: httpbin
+       service: httpbin
+   spec:
+     ports:
+       - name: http
+         port: 8000
+         targetPort: 8080
+       - name: tcp
+         port: 9000
+     selector:
+       app: httpbin
+   ---
+   apiVersion: apps/v1
+   kind: Deployment
+   metadata:
+     name: httpbin
+     namespace: httpbin
+   spec:
+     replicas: 1
+     selector:
+       matchLabels:
+         app: httpbin
+         version: v1
+     template:
+       metadata:
+         labels:
+           app: httpbin
+           version: v1
+       spec:
+         serviceAccountName: httpbin
+         containers:
+           - image: docker.io/mccutchen/go-httpbin@sha256:5104f043c6c828e3bcad6ef30a272a62303a7e7b87ef79b338feb622b89e4785
+             imagePullPolicy: IfNotPresent
+             name: httpbin
+             command: [go-httpbin]
+             args:
+               - "-port"
+               - "8080"
+               - "-max-duration"
+               - "600s"
+             ports:
+               - containerPort: 8080
+           - name: curl
+             image: curlimages/curl:7.83.1
+             resources:
+               requests:
+                 cpu: "100m"
+               limits:
+                 cpu: "200m"
+             imagePullPolicy: IfNotPresent
+             command:
+               - "tail"
+               - "-f"
+               - "/dev/null"
+   EOF
    ```
 
 2. Verify that the httpbin app is up and running.
@@ -175,7 +247,7 @@ Now that you have {{< reuse "/agw-docs/snippets/kgateway.md" >}} set up and runn
 1. Delete the httpbin app.
 
    ```sh
-   kubectl delete -f https://raw.githubusercontent.com/kgateway-dev/kgateway/refs/heads/{{< reuse "agw-docs/versions/github-branch.md" >}}/examples/httpbin.yaml
+   kubectl delete namespace httpbin
    ```
 
 2. Delete the HTTPRoute.
